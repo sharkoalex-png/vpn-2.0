@@ -55,6 +55,7 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_ASSET: ${{ inputs.asset_name }}
         run: |
+          set -euo pipefail
           VERSION=$(sed -n 's/.*val sharkoVersion = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
           if [ -z "$VERSION" ]; then
             echo "Не удалось определить версию из app/build.gradle.kts" >&2
@@ -64,7 +65,39 @@ jobs:
           ASSET="${INPUT_ASSET:-app-debug.apk}"
           SRC="app/build/outputs/apk/debug/app-debug.apk"
           if [ "$ASSET" != "app-debug.apk" ]; then cp "$SRC" "$ASSET"; else ASSET="$SRC"; fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "SHARKO TECH // VPN ${VERSION} (debug)" \
-            --notes "Debug APK built by GitHub Actions from ${GITHUB_SHA:0:7}. Автообновление подписки каждые 15 минут. База: v1.7.0."
-          gh release upload "$TAG" "$ASSET" --clobber
+          if [ ! -f "$ASSET" ]; then
+            echo "APK не найден по пути $ASSET" >&2
+            find app/build/outputs -name '*.apk' -print || true
+            exit 1
+          fi
+          ls -l "$ASSET"
+
+          # дождаться релиза: после create тег и релиз появляются не мгновенно
+          for i in 1 2 3 4 5 6; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Релиз $TAG доступен"
+              break
+            fi
+            echo "Релиз $TAG ещё не виден ($i/6), пробуем создать/подождать..." >&2
+            gh release create "$TAG" \
+              --title "SHARKO TECH // VPN ${VERSION} (debug)" \
+              --notes "Debug APK built by GitHub Actions from ${GITHUB_SHA:0:7}. Автообновление подписки каждые 15 минут. База: v1.7.0." || true
+            sleep 10
+          done
+
+          # загрузка ассета с ретраями
+          UPLOADED=0
+          for i in 1 2 3 4 5; do
+            if gh release upload "$TAG" "$ASSET" --clobber; then
+              UPLOADED=1
+              break
+            fi
+            echo "Загрузка ассета не удалась (попытка $i/5), повтор через 20с..." >&2
+            sleep 20
+          done
+          if [ "$UPLOADED" != "1" ]; then
+            echo "Не удалось загрузить ассет в релиз $TAG" >&2
+            exit 1
+          fi
+          gh release edit "$TAG" --latest >/dev/null 2>&1 || true
+          echo "APK опубликован в релизе $TAG"
