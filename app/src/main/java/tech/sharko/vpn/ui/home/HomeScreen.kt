@@ -86,6 +86,7 @@ import tech.sharko.vpn.ui.components.SwissDialog
 import tech.sharko.vpn.ui.components.hazeBackdrop
 import tech.sharko.vpn.ui.matrix.MatrixBackground
 import tech.sharko.vpn.ui.matrix.MatrixBurst
+import tech.sharko.vpn.ui.components.sharkoClickable
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
 import tech.sharko.vpn.ui.util.Formatters
@@ -351,7 +352,7 @@ fun HomeScreen(
                                 .clip(SmallCardShape)
                                 .background(colors.card)
                                 .border(1.dp, colors.signal, SmallCardShape)
-                                .clickable(role = Role.Button) { errorExpanded = !errorExpanded }
+                                .sharkoClickable(role = Role.Button) { errorExpanded = !errorExpanded }
                                 .padding(14.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -381,7 +382,7 @@ fun HomeScreen(
                     Box {
                         SharkoCard(
                             shape = SmallCardShape,
-                            modifier = Modifier.clickable(role = Role.Button) { configurationsExpanded = true }
+                            modifier = Modifier.sharkoClickable(role = Role.Button) { configurationsExpanded = true }
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -599,7 +600,7 @@ private fun SubscriptionCard(
                     style = SharkoType.navLabel,
                     color = colors.inkSecondary,
                     modifier = Modifier
-                        .clickable(role = Role.Button) { onDismissMessage() }
+                        .sharkoClickable(role = Role.Button) { onDismissMessage() }
                         .padding(start = 12.dp)
                 )
             }
@@ -793,7 +794,7 @@ private fun NeonPowerButton(
                     style = Stroke(width = 12.dp.toPx() * (0.85f + 0.3f * breath))
                 )
             }
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .sharkoClickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
@@ -896,7 +897,7 @@ private fun NeonDownButton(
                     center = center
                 )
             }
-            .clickable(role = Role.Button, onClick = onClick)
+            .sharkoClickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {

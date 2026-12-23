@@ -68,6 +68,7 @@ import tech.sharko.vpn.ui.components.SwissDialog
 import tech.sharko.vpn.ui.components.hazeBackdrop
 import tech.sharko.vpn.ui.matrix.MatrixBackground
 import dev.chrisbanes.haze.HazeState
+import tech.sharko.vpn.ui.components.sharkoClickable
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
 import tech.sharko.vpn.ui.matrix.matrixTapBursts
@@ -468,7 +469,7 @@ fun SettingsHubScreen(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clickable(role = Role.Button) {
+                        .sharkoClickable(role = Role.Button) {
                             val clipboard = context.getSystemService(ClipboardManager::class.java)
                             clipboard?.setPrimaryClip(ClipData.newPlainText("HWID", hwid))
                         }
@@ -499,7 +500,7 @@ fun SettingsHubScreen(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clickable(role = Role.Button) {
+                        .sharkoClickable(role = Role.Button) {
                             val shareText = context.getString(R.string.bot_share_text, hwid)
                             runCatching {
                                 context.startActivity(
@@ -621,7 +622,7 @@ private fun SharkoCreditPlate() {
                     style = creditStyle,
                     color = NeonBright,
                     modifier = Modifier
-                        .clickable(role = Role.Button) {
+                        .sharkoClickable(role = Role.Button) {
                             runCatching {
                                 context.startActivity(
                                     Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sharko.tech"))
@@ -643,7 +644,7 @@ private fun SettingsRow(label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .sharkoClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -669,7 +670,7 @@ private fun ToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Switch) { onCheckedChange(!checked) },
+            .sharkoClickable(role = Role.Switch) { onCheckedChange(!checked) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {

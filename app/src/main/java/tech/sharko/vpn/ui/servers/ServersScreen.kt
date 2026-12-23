@@ -53,6 +53,7 @@ import tech.sharko.vpn.ui.components.SharkoIconButton
 import tech.sharko.vpn.ui.components.SharkoCard
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
+import tech.sharko.vpn.ui.components.sharkoClickable
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.matrix.MatrixBackground
 import tech.sharko.vpn.ui.matrix.MatrixBurst
@@ -193,7 +194,7 @@ private fun ServerRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.RadioButton, onClick = onSelect)
+            .sharkoClickable(role = Role.RadioButton, onClick = onSelect)
             .semantics { contentDescription = "${profile.name} ${profile.protocol.display}" }
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {

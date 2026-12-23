@@ -49,6 +49,7 @@ import tech.sharko.vpn.ui.components.SectionHeader
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
 import tech.sharko.vpn.ui.components.SwissDialog
+import tech.sharko.vpn.ui.components.sharkoClickable
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
 import java.text.DateFormat
@@ -445,7 +446,7 @@ private fun SettingsLink(label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .sharkoClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -466,7 +467,7 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .sharkoClickable(role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
