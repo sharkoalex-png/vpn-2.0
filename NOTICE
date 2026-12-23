@@ -1,0 +1,63 @@
+SHARKO TECH // VPN
+Copyright (c) 2026 SHARKO TECH // DIGITAL ARCHITECTURE BUREAU
+Application source code: MIT License (see LICENSE).
+
+----------------------------------------------------------------------------
+1. Xray-core — Mozilla Public License 2.0 (MPL-2.0)
+----------------------------------------------------------------------------
+Project:  Xray-core
+Upstream: https://github.com/XTLS/Xray-core
+Version:  26.12.11 (as bundled by the gomobile bindings below)
+License:  Mozilla Public License, v. 2.0
+Text:     https://www.mozilla.org/en-US/MPL/2.0/
+
+The application integrates Xray-core as an unmodified binary artifact through
+the gomobile bindings below. No Xray-core source file is modified or
+inlined into this repository.
+
+----------------------------------------------------------------------------
+2. AndroidLibXrayLite (gomobile bindings, artifact libv2ray.aar)
+----------------------------------------------------------------------------
+Project:  AndroidLibXrayLite
+Upstream: https://github.com/2dust/AndroidLibXrayLite
+Release:  v26.12.11
+Artifact: libv2ray.aar
+SHA-256:  228e169a49c44a7f49474c8eff900201c035f2e1abe16088dfeeaee491544d20
+Size:     61,990,203 bytes
+License:  MPL-2.0 (bindings and the embedded Xray-core)
+
+The artifact is NOT committed to this repository. It is downloaded by the
+Gradle task `fetchXrayCore` into `app/libs/libv2ray.aar` and verified against
+the SHA-256 checksum above before compilation.
+
+----------------------------------------------------------------------------
+3. AndroidX / Jetpack / Kotlin components
+----------------------------------------------------------------------------
+AndroidX Core, AppCompat, Activity, Lifecycle, Navigation, Compose (UI,
+Foundation, Material3), Room, DataStore, CameraX, Kotlin standard library and
+kotlinx.coroutines.
+License: Apache License 2.0
+Text:    https://www.apache.org/licenses/LICENSE-2.0
+
+----------------------------------------------------------------------------
+4. ZXing ("Zebra Crossing")
+----------------------------------------------------------------------------
+Project:  https://github.com/zxing/zxing
+Artifact: com.google.zxing:core:3.5.3
+License:  Apache License 2.0
+Usage:    QR code decoding (camera frames) and QR code generation (export).
+
+----------------------------------------------------------------------------
+5. Optional native TUN bridge (NOT bundled)
+----------------------------------------------------------------------------
+heV SOCKS5 Tunnel — https://github.com/heiher/hev-socks5-tunnel
+License: GPL-3.0.
+
+This repository does not ship, link or redistribute any heV code or binary.
+The application only declares a JNI contract (`tech.sharko.vpn.service.NativeTun2Socks`,
+library name `sharko_tun2socks`). Any build that adds such a native library
+takes responsibility for the resulting license obligations; a GPL-3.0 linked
+binary must be redistributed under GPL-3.0. See tools/README.md.
+
+----------------------------------------------------------------------------
+No bundled servers, subscriptions, analytics, trackers or telemetry endpoints.
