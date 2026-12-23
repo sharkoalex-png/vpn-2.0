@@ -8,6 +8,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -24,6 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
@@ -41,10 +45,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Tune
 import androidx.navigation.navArgument
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import tech.sharko.vpn.R
 import tech.sharko.vpn.ui.components.BottomGridBar
 import tech.sharko.vpn.ui.components.SharkoBackButton
@@ -96,32 +103,53 @@ object Routes {
     const val SETTINGS_PAGE = "settings/{page}"
 }
 
-private fun Modifier.sharkoSwipePages(
+private fun Modifier.sharkoSwipeFlip(
+    progress: Animatable<Float, AnimationVector1D>,
+    scope: CoroutineScope,
+    backEnabled: Boolean,
     onSwipeLeft: () -> Unit,
-    onSwipeRight: () -> Unit
-): Modifier = pointerInput(Unit) {
+    onBackCommit: () -> Unit
+): Modifier = pointerInput(backEnabled) {
     var totalDrag = 0f
-    var tracking = false
+    var active = false
     detectHorizontalDragGestures(
         onDragStart = {
             totalDrag = 0f
-            tracking = true
+            active = backEnabled
         },
         onDragEnd = {
-            if (!tracking) return@detectHorizontalDragGestures
-            tracking = false
+            if (!active) return@detectHorizontalDragGestures
+            active = false
             val threshold = size.width / 4f
-            if (totalDrag <= -threshold) {
-                onSwipeLeft()
-            } else if (totalDrag >= threshold) {
-                onSwipeRight()
+            when {
+                totalDrag >= threshold -> {
+                    scope.launch {
+                        launch {
+                            progress.animateTo(0f, tween(durationMillis = 140, easing = FastOutSlowInEasing))
+                        }
+                        onBackCommit()
+                    }
+                }
+                totalDrag <= -threshold -> onSwipeLeft()
+                totalDrag > 0f -> scope.launch {
+                    progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+                }
             }
         },
-        onDragCancel = { tracking = false }
+        onDragCancel = {
+            if (!active) return@detectHorizontalDragGestures
+            active = false
+            scope.launch {
+                progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+            }
+        }
     ) { change, dragAmount ->
-        if (tracking) {
-            totalDrag += dragAmount
+        if (!active) return@detectHorizontalDragGestures
+        totalDrag += dragAmount
+        if (totalDrag > 0f) {
             change.consume()
+            val fraction = (totalDrag / (size.width / 4f)).coerceIn(0f, 1f)
+            scope.launch { progress.snapTo(fraction) }
         }
     }
 }
@@ -148,6 +176,8 @@ fun SharkoApp(
     val showBack = currentRoute != null &&
         currentRoute != Routes.HOME &&
         currentRoute != Routes.SETTINGS
+    val swipeProgress = remember { Animatable(0f) }
+    val swipeScope = rememberCoroutineScope()
 
     Column(
         modifier = modifier
@@ -173,7 +203,19 @@ fun SharkoApp(
             startDestination = Routes.HOME,
             modifier = Modifier
                 .weight(1f)
-                .sharkoSwipePages(
+                .graphicsLayer {
+                    val f = swipeProgress.value
+                    if (f > 0.001f) {
+                        val s = 1f - 0.06f * f
+                        scaleX = s
+                        scaleY = s
+                        alpha = 1f - 0.5f * f
+                    }
+                }
+                .sharkoSwipeFlip(
+                    progress = swipeProgress,
+                    scope = swipeScope,
+                    backEnabled = currentRoute != null && currentRoute != Routes.HOME,
                     onSwipeLeft = {
                         val route = navController.currentBackStackEntry?.destination?.route
                         if (route == Routes.HOME) {
@@ -183,11 +225,7 @@ fun SharkoApp(
                             }
                         }
                     },
-                    onSwipeRight = {
-                        if (navController.previousBackStackEntry != null) {
-                            navController.popBackStack()
-                        }
-                    }
+                    onBackCommit = { navController.popBackStack() }
                 ),
             enterTransition = {
                 slideInHorizontally(
