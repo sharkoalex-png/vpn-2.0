@@ -146,22 +146,10 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.canvas)
             .statusBarsPadding()
-            .matrixTapBursts(matrixEnabled, matrixBursts, vibrator)
     ) {
-        if (matrixEnabled) {
-            MatrixBackground(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeBackdrop(hazeState),
-                bursts = matrixBursts,
-                seed = hwidSeed,
-                botWords = state.subscription?.botWords ?: emptyList()
-            )
-        }
         CompositionLocalProvider(
-            LocalHazeState provides hazeState.takeIf { matrixEnabled }
+            LocalHazeState provides LocalHazeState.current
         ) {
             Column(
                 modifier = Modifier

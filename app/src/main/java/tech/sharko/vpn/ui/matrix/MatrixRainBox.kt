@@ -91,28 +91,7 @@ fun MatrixRainBox(
     botWords: List<String> = emptyList(),
     content: @Composable () -> Unit
 ) {
-    val colors = SharkoTheme.colors
-    val hazeState = remember { HazeState() }
-    val bursts = remember { mutableStateListOf<MatrixBurst>() }
-    val tapVibrator = rememberMatrixTapVibrator()
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.canvas)
-            .matrixTapBursts(matrixEnabled, bursts, tapVibrator)
-    ) {
-        if (matrixEnabled) {
-            MatrixBackground(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeBackdrop(hazeState),
-                bursts = bursts,
-                seed = seed,
-                botWords = botWords
-            )
-        }
-        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
-            content()
-        }
+    Box(modifier = modifier.fillMaxSize()) {
+        content()
     }
 }

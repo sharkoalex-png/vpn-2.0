@@ -52,6 +52,20 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.navigation.navArgument
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chrisbanes.haze.HazeState
+import kotlinx.coroutines.flow.map
+import tech.sharko.vpn.Graph
+import tech.sharko.vpn.data.prefs.DeviceHwid
+import tech.sharko.vpn.ui.components.LocalHazeState
+import tech.sharko.vpn.ui.components.hazeBackdrop
+import tech.sharko.vpn.ui.matrix.MatrixBackground
+import tech.sharko.vpn.ui.matrix.MatrixBurst
+import tech.sharko.vpn.ui.matrix.matrixTapBursts
+import tech.sharko.vpn.ui.matrix.rememberMatrixTapVibrator
 import tech.sharko.vpn.R
 import tech.sharko.vpn.ui.components.BottomGridBar
 import tech.sharko.vpn.ui.components.SharkoBackButton
@@ -183,11 +197,38 @@ fun SharkoApp(
         currentRoute != Routes.SETTINGS
     val swipeProgress = remember { Animatable(0f) }
     val swipeScope = rememberCoroutineScope()
+    val appContext = LocalContext.current
+    val hwidSeed = remember(appContext) { DeviceHwid.of(appContext).hashCode() }
+    val matrixEnabled by Graph.settings.settings
+        .map { it.matrixBackground }
+        .collectAsStateWithLifecycle(initialValue = true)
+    val botWords by Graph.subscriptionRepository.subscription
+        .map { it?.botWords ?: emptyList() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val hazeState = remember { HazeState() }
+    val bursts = remember { mutableStateListOf<MatrixBurst>() }
+    val tapVibrator = rememberMatrixTapVibrator()
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(SharkoTheme.colors.canvas)
+            .matrixTapBursts(matrixEnabled, bursts, tapVibrator)
+    ) {
+        if (matrixEnabled) {
+            MatrixBackground(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeBackdrop(hazeState),
+                bursts = bursts,
+                seed = hwidSeed,
+                botWords = botWords
+            )
+        }
+        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
     ) {
         if (showBack) {
             Box(
@@ -423,7 +464,6 @@ fun SharkoApp(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SharkoTheme.colors.navBar)
         ) {
             tech.sharko.vpn.ui.components.StructuralRule()
             BottomGridBar(
@@ -436,6 +476,8 @@ fun SharkoApp(
                     }
                 }
             )
+        }
+    }
         }
     }
 }

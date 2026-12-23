@@ -1,6 +1,7 @@
 package tech.sharko.vpn.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,12 +54,17 @@ fun BottomGridBar(
         cells.forEach { cell ->
             val active = cell.route == currentRoute
             if (!active) return@forEach
+            val haze = LocalHazeState.current
+            val plateSurface = if (haze != null) {
+                Modifier.glassSurface(haze, tint = colors.card.copy(alpha = glassTintAlpha))
+            } else {
+                Modifier.background(colors.card)
+            }
             Column(
                 modifier = Modifier
-                    .navSurface(
-                        container = colors.card.copy(alpha = 0.45f),
-                        outline = NavChrome.outline
-                    )
+                    .clip(NavChrome.shape)
+                    .then(plateSurface)
+                    .border(1.dp, NavChrome.outline, NavChrome.shape)
                     .sharkoPressable(role = Role.Tab) { onSelect(cell) }
                     .semantics {
                         contentDescription = "${cell.index} ${cell.label}"

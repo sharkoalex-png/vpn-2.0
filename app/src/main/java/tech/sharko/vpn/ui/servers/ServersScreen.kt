@@ -87,18 +87,8 @@ fun ServersScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.canvas)
-            .matrixTapBursts(matrixEnabled, bursts, tapVibrator)
     ) {
-        if (matrixEnabled) {
-            MatrixBackground(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeBackdrop(hazeState),
-                bursts = bursts
-            )
-        }
-        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
+        CompositionLocalProvider(LocalHazeState provides LocalHazeState.current) {
             Column(Modifier.fillMaxSize()) {
         Text(
             text = stringResource(R.string.section_servers).uppercase(),

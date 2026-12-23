@@ -388,18 +388,8 @@ fun SettingsHubScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.canvas)
-            .matrixTapBursts(matrixEnabled, matrixBursts, tapVibrator)
     ) {
-        if (matrixEnabled) {
-            MatrixBackground(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeBackdrop(hazeState),
-                bursts = matrixBursts
-            )
-        }
-        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
+        CompositionLocalProvider(LocalHazeState provides LocalHazeState.current) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
