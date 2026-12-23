@@ -380,36 +380,10 @@ fun SettingsHubScreen(
 
     val hazeState = remember { HazeState() }
     val matrixEnabled = state.settings.matrixBackground
-    val matrixDensity = androidx.compose.ui.platform.LocalDensity.current
-    val matrixConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
-    val screenHPx = with(matrixDensity) { matrixConfiguration.screenHeightDp.dp.toPx() }
     val matrixBursts = remember {
         androidx.compose.runtime.mutableStateListOf<tech.sharko.vpn.ui.matrix.MatrixBurst>()
     }
     val tapVibrator = rememberMatrixTapVibrator()
-    androidx.compose.runtime.LaunchedEffect(matrixEnabled) {
-        if (!matrixEnabled) return@LaunchedEffect
-        val sweepMillis = 420L
-        val stepMillis = 30L
-        var elapsed = 0L
-        while (elapsed < sweepMillis) {
-            matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 900L }
-            while (matrixBursts.size > 72) matrixBursts.removeAt(0)
-            repeat(12) { i ->
-                matrixBursts.add(
-                    tech.sharko.vpn.ui.matrix.MatrixBurst(
-                        x = kotlin.random.Random.nextFloat() * 56f,
-                        y = kotlin.random.Random.nextFloat() * screenHPx,
-                        startMillis = System.currentTimeMillis(),
-                        seed = (elapsed.toInt() * 31 + i * 977) xor 0x2F6A,
-                        alpha = 0.7f
-                    )
-                )
-            }
-            kotlinx.coroutines.delay(stepMillis)
-            elapsed += stepMillis
-        }
-    }
     Box(
         modifier = modifier
             .fillMaxSize()
