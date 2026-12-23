@@ -202,7 +202,6 @@ fun SharkoApp(
                     navController.navigate(cell.route) {
                         popUpTo(navController.graph.startDestinationId) { saveState = true }
                         launchSingleTop = true
-                        restoreState = true
                     }
                 }
             )

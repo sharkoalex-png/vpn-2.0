@@ -447,6 +447,8 @@ fun SettingsHubScreen(
                 }
             }
         }
+        Spacer(Modifier.height(12.dp))
+        SharkoCreditPlate()
         Spacer(Modifier.height(24.dp))
     }
 }
