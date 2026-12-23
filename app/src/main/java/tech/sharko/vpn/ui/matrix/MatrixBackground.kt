@@ -1,5 +1,6 @@
 package tech.sharko.vpn.ui.matrix
 
+import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
@@ -30,8 +31,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.isActive
 
-private val HeadGlyphColor = Color(0xFF7BF7B0)
-private val BodyGlyphColor = Color(0xFF35C46C)
+private val HeadGlyphColor = Color(0xFFB6FFC6)
+private val HeadGlowColor = Color(0xFF39FF70)
+private val BodyGlyphColor = Color(0xFF3EC455)
 private val GlitchRed = Color(0xFFC95C5C)
 private val GlitchAmber = Color(0xFFD6A343)
 private val BurstHeadColor = Color(0xFFCCFFDF)
@@ -94,6 +96,19 @@ fun MatrixBackground(
             textAlign = Paint.Align.LEFT
             textSize = with(density) { glyphSize.toPx() } * GLITCH_TEXT_SCALE
             isFakeBoldText = true
+        }
+    }
+    val headGlowPaint = remember(density, glyphSize) {
+        Paint().apply {
+            isAntiAlias = true
+            typeface = Typeface.MONOSPACE
+            textAlign = Paint.Align.CENTER
+            textSize = with(density) { glyphSize.toPx() }
+            isFakeBoldText = true
+            maskFilter = BlurMaskFilter(
+                with(density) { glyphSize.toPx() } * 0.6f,
+                BlurMaskFilter.Blur.NORMAL
+            )
         }
     }
     val backPaints = remember(density, glyphSize) {
@@ -173,6 +188,19 @@ fun MatrixBackground(
                         MatrixGlyphs.headGlyph(column.seed, columnFrame.cycleIndex, row, headTick)
                     } else {
                         MatrixGlyphs.glyph(column.seed, columnFrame.cycleIndex, row)
+                    }
+                    if (isHead) {
+                        headGlowPaint.color = HeadGlowColor
+                            .copy(alpha = alpha.coerceAtMost(1f) * 0.85f)
+                            .toArgb()
+                        canvas.drawText(
+                            singleGlyph,
+                            0,
+                            1,
+                            x,
+                            row * rowHeightPx + baselineOffset,
+                            headGlowPaint
+                        )
                     }
                     glyphPaint.color = (if (isHead) HeadGlyphColor else BodyGlyphColor)
                         .copy(alpha = alpha.coerceAtMost(1f))
@@ -315,7 +343,7 @@ private const val MAX_FRAME_STEP_MILLIS = 64L
 private const val FRAME_INTERVAL_MILLIS = 33L
 private const val HEAD_TICK_MILLIS = 120L
 private const val HEAD_THRESHOLD_ROWS = 0.9f
-private const val HEAD_BOOST = 1.8f
+private const val HEAD_BOOST = 2.1f
 private const val MIN_VISIBLE_ALPHA = 0.02f
 private const val GLITCH_TEXT_SCALE = 0.92f
 private const val WORD_BRIGHTNESS = 1.45f

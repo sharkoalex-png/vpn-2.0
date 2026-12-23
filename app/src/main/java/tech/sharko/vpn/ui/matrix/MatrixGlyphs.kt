@@ -8,6 +8,9 @@ object MatrixGlyphs {
 
     val pool: List<Char> = (DIGITS + LATIN + CYRILLIC + SPECIALS).toList()
 
+    /** Классический дождь «Матрицы»: только двоичные цифры. */
+    val rainPool: List<Char> = listOf('0', '1')
+
     fun cells(text: String): List<String> {
         val result = ArrayList<String>(text.length)
         var index = 0
@@ -48,10 +51,10 @@ object MatrixGlyphs {
         "DPI НЕ ПРОЙДЕТ"
     )
 
-    fun glyph(seed: Int, cycle: Int, row: Int): Char = pool[index(mix(seed, cycle, row), pool.size)]
+    fun glyph(seed: Int, cycle: Int, row: Int): Char = rainPool[index(mix(seed, cycle, row), rainPool.size)]
 
     fun headGlyph(seed: Int, cycle: Int, row: Int, tick: Int): Char =
-        pool[index(mix(seed xor HEAD_SALT, cycle + tick, row), pool.size)]
+        rainPool[index(mix(seed xor HEAD_SALT, cycle + tick, row), rainPool.size)]
 
     internal fun mix(seed: Int, cycle: Int, row: Int): Int {
         var hash = seed * 0x9E3779B1.toInt() xor (cycle * 0x85EBCA6B.toInt()) xor (row * 0xC2B2AE35.toInt())

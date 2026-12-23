@@ -305,10 +305,10 @@ class MatrixSimulation(
         const val DEFAULT_GLITCH_MAX_MILLIS = 30_000L
         const val DEFAULT_GLITCH_DURATION_MILLIS = 2_600L
 
-        const val MIN_SPEED = 9f
-        const val MAX_SPEED = 26f
-        const val MIN_TRAIL = 20
-        const val MAX_TRAIL = 48
+        const val MIN_SPEED = 14f
+        const val MAX_SPEED = 34f
+        const val MIN_TRAIL = 36
+        const val MAX_TRAIL = 80
         const val MIN_GAP = 0
         const val MAX_GAP = 2
         const val MAX_PHASE_ROWS = 96f

@@ -260,22 +260,22 @@ class MatrixSimulationTest {
     }
 
     @Test
-    fun `glyph pool covers digits latin cyrillic and specials`() {
-        val pool = MatrixGlyphs.pool.toSet()
+    fun `rain glyphs are binary matrix digits`() {
+        val rainPool = MatrixGlyphs.rainPool.toSet()
+        assertEquals(setOf('0', '1'), rainPool)
 
-        assertTrue(MatrixGlyphs.DIGITS.all { it in pool })
-        assertTrue(MatrixGlyphs.LATIN.all { it in pool })
-        assertTrue(MatrixGlyphs.CYRILLIC.all { it in pool })
-        assertTrue(MatrixGlyphs.SPECIALS.all { it in pool })
+        val glyphs = (0..500).map { step -> MatrixGlyphs.glyph(step, step / 3, step * 7) }
+        assertTrue(glyphs.all { it in rainPool })
+        assertEquals(2, glyphs.distinct().size)
+
+        val heads = (0..500).map { step -> MatrixGlyphs.headGlyph(step, step / 3, step * 7, step) }
+        assertTrue(heads.all { it in rainPool })
+
         assertTrue(MatrixGlyphs.glitchPhrases.contains("РКН НЕГОДУЕТ"))
         assertTrue(MatrixGlyphs.glitchPhrases.contains("ТСПУ В ШОКЕ"))
         assertTrue(MatrixGlyphs.glitchPhrases.contains("ПАКЕТЫ ПОТЕРЯНЫ"))
         assertTrue(MatrixGlyphs.glitchPhrases.contains("ДОСТУП ОГРАНИЧЕН? НЕ СЕГОДНЯ"))
         assertTrue(MatrixGlyphs.glitchPhrases.contains("DPI НЕ ПРОЙДЕТ"))
-
-        val glyphs = (0..500).map { step -> MatrixGlyphs.glyph(step, step / 3, step * 7) }
-        assertTrue(glyphs.all { it in pool })
-        assertTrue(glyphs.distinct().size > 20)
     }
 
     private fun tech.sharko.vpn.ui.matrix.MatrixWord.lettersSettledCount(): Int = settledLetters
