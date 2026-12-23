@@ -46,7 +46,6 @@ fun BottomGridBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.navBar)
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
