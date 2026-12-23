@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.chrisbanes.haze.HazeState
+import tech.sharko.vpn.ui.components.LocalHazeState
+import tech.sharko.vpn.ui.components.hazeBackdrop
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -153,6 +155,8 @@ fun ServersScreen(
         }
     }
 }
+        }
+}
 
 @Composable
 private fun ServerRow(
@@ -238,5 +242,5 @@ private fun ServerRow(
         }
     
             }
-        }}
-}
+        }
+
