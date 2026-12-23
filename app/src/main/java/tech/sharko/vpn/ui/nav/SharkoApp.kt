@@ -1,0 +1,211 @@
+package tech.sharko.vpn.ui.nav
+
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Tune
+import androidx.navigation.navArgument
+import tech.sharko.vpn.R
+import tech.sharko.vpn.ui.components.BottomGridBar
+import tech.sharko.vpn.ui.components.SharkoBackButton
+import tech.sharko.vpn.ui.components.NavCell
+import tech.sharko.vpn.ui.home.HomeRoute
+import tech.sharko.vpn.ui.log.LogRoute
+import tech.sharko.vpn.ui.servers.ServersRoute
+import tech.sharko.vpn.ui.settings.SettingsRoute
+import tech.sharko.vpn.ui.settings.SettingsPages
+import tech.sharko.vpn.ui.theme.SharkoTheme
+
+object NavMotion {
+    const val ENTER_MILLIS = 240
+    const val EXIT_MILLIS = 200
+    const val FADE_IN_MILLIS = 180
+    const val FADE_OUT_MILLIS = 140
+    const val ENTER_SLIDE_DIVISOR = 5
+    const val EXIT_SLIDE_DIVISOR = 12
+}
+
+object Routes {
+    const val HOME = "home"
+    const val SERVERS = "servers?import={import}"
+    const val LOG = "log"
+    const val SETTINGS = "settings"
+    const val SETTINGS_PAGE = "settings/{page}"
+}
+
+@Composable
+fun SharkoApp(
+    onConnectRequested: () -> Unit,
+    onDisconnectRequested: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val selectedTab = if (currentRoute?.startsWith("settings") == true) {
+        Routes.SETTINGS
+    } else {
+        Routes.HOME
+    }
+    val cells = listOf(
+        NavCell(Routes.HOME, "01", stringResource(R.string.nav_connection), Icons.Rounded.PowerSettingsNew),
+        NavCell(Routes.SETTINGS, "02", stringResource(R.string.nav_settings), Icons.Rounded.Tune)
+    )
+    val backDescription = stringResource(R.string.nav_back)
+    val showBack = currentRoute != null &&
+        currentRoute != Routes.HOME &&
+        currentRoute != Routes.SETTINGS
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SharkoTheme.colors.canvas)
+    ) {
+        if (showBack) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 6.dp)
+            ) {
+                SharkoBackButton(
+                    label = backDescription,
+                    contentDescription = backDescription,
+                    onClick = { navController.popBackStack() }
+                )
+            }
+        }
+        NavHost(
+            navController = navController,
+            startDestination = Routes.HOME,
+            modifier = Modifier.weight(1f),
+            enterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
+                    initialOffsetX = { width -> width / NavMotion.ENTER_SLIDE_DIVISOR }
+                ) + fadeIn(tween(NavMotion.FADE_IN_MILLIS))
+            },
+            exitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
+                    targetOffsetX = { width -> -width / NavMotion.EXIT_SLIDE_DIVISOR }
+                ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
+                    initialOffsetX = { width -> -width / NavMotion.ENTER_SLIDE_DIVISOR }
+                ) + fadeIn(tween(NavMotion.FADE_IN_MILLIS))
+            },
+            popExitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
+                    targetOffsetX = { width -> width / NavMotion.EXIT_SLIDE_DIVISOR }
+                ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
+            }
+        ) {
+            composable(Routes.HOME) {
+                HomeRoute(
+                    onConnect = onConnectRequested,
+                    onDisconnect = onDisconnectRequested,
+                    onOpenServers = { navController.navigate("servers") },
+                    onImportClipboard = { navController.navigate("servers?import=clipboard") },
+                    onImportManual = { navController.navigate("servers?import=manual") },
+                    onImportQr = { navController.navigate("servers?import=qr") },
+                    onOpenLog = { navController.navigate(Routes.LOG) }
+                )
+            }
+            composable(
+                route = Routes.SERVERS,
+                arguments = listOf(
+                    navArgument("import") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { entry ->
+                ServersRoute(initialAction = entry.arguments?.getString("import"))
+            }
+            composable(Routes.LOG) { LogRoute() }
+            composable(Routes.SETTINGS) {
+                SettingsRoute(
+                    onOpenPage = { page ->
+                        when (page) {
+                            SettingsPages.URL_SCHEMES -> navController.navigate("servers")
+                            "log" -> navController.navigate(Routes.LOG)
+                            else -> navController.navigate("settings/$page")
+                        }
+                    },
+                    onOpenServers = { navController.navigate("servers") }
+                )
+            }
+            composable(
+                route = Routes.SETTINGS_PAGE,
+                arguments = listOf(navArgument("page") { type = NavType.StringType })
+            ) { entry ->
+                val page = entry.arguments?.getString("page")
+                if (page == "log") {
+                    LogRoute()
+                } else {
+                    SettingsRoute(
+                        page = page,
+                        onOpenPage = { nestedPage -> navController.navigate("settings/$nestedPage") },
+                        onOpenServers = { navController.navigate("servers") }
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(SharkoTheme.colors.navBar)
+        ) {
+            tech.sharko.vpn.ui.components.StructuralRule()
+            BottomGridBar(
+                cells = cells,
+                currentRoute = selectedTab,
+                onSelect = { cell ->
+                    navController.navigate(cell.route) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            )
+        }
+    }
+}
