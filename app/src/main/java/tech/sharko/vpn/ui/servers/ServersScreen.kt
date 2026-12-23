@@ -3,6 +3,7 @@ package tech.sharko.vpn.ui.servers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import dev.chrisbanes.haze.HazeState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +50,7 @@ import tech.sharko.vpn.ui.components.SharkoIconButton
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
 import tech.sharko.vpn.ui.theme.SharkoTheme
+import tech.sharko.vpn.ui.matrix.MatrixBackground
 import tech.sharko.vpn.ui.theme.SharkoType
 import tech.sharko.vpn.ui.util.Formatters
 
@@ -63,10 +67,21 @@ fun ServersScreen(
     onEdit: (ServerProfile) -> Unit,
     onExportQr: (ServerProfile) -> Unit,
     onDelete: (ServerProfile) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    matrixEnabled: Boolean = false
 ) {
     val colors = SharkoTheme.colors
-    Column(modifier = modifier.fillMaxSize().background(colors.canvas)) {
+    val hazeState = remember { HazeState() }
+    Box(modifier = modifier.fillMaxSize().background(colors.canvas)) {
+        if (matrixEnabled) {
+            MatrixBackground(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeBackdrop(hazeState)
+            )
+        }
+        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
+            Column(Modifier.fillMaxSize()) {
         Text(
             text = stringResource(R.string.section_servers).uppercase(),
             style = SharkoType.heroSmall,
@@ -221,5 +236,7 @@ private fun ServerRow(
                 modifier = Modifier.weight(1f)
             )
         }
-    }
+    
+            }
+        }}
 }
