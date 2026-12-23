@@ -31,6 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -495,9 +497,38 @@ fun SettingsInfoScreen(
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        SharkoCreditPlate()
         Spacer(Modifier.height(24.dp))
     }
 }
+
+@Composable
+private fun SharkoCreditPlate() {
+    SharkoCard {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "разработано в sharko.tech",
+                style = SharkoType.monoStrong,
+                color = NeonGreen,
+                modifier = Modifier.blur(6.dp)
+            )
+            Text(
+                text = "разработано в sharko.tech",
+                style = SharkoType.monoStrong,
+                color = NeonBright
+            )
+        }
+    }
+}
+
+private val NeonGreen = Color(0xFF35C46C)
+private val NeonBright = Color(0xFF7BF7B0)
 
 @Composable
 private fun SettingsRow(label: String, onClick: () -> Unit) {
