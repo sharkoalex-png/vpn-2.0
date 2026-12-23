@@ -81,14 +81,6 @@ fun MatrixBackground(
     }
 
     val density = LocalDensity.current
-    val glyphPaint = remember(density, glyphSize) {
-        Paint().apply {
-            isAntiAlias = true
-            typeface = Typeface.MONOSPACE
-            textAlign = Paint.Align.CENTER
-            textSize = with(density) { glyphSize.toPx() }
-        }
-    }
     val glitchPaint = remember(density, glyphSize) {
         Paint().apply {
             isAntiAlias = true
@@ -103,10 +95,10 @@ fun MatrixBackground(
             isAntiAlias = true
             typeface = Typeface.MONOSPACE
             textAlign = Paint.Align.CENTER
-            textSize = with(density) { glyphSize.toPx() }
+            textSize = with(density) { glyphSize.toPx() } * FRONT_LAYER_SCALES.last()
             isFakeBoldText = true
             maskFilter = BlurMaskFilter(
-                with(density) { glyphSize.toPx() } * 0.6f,
+                with(density) { glyphSize.toPx() } * FRONT_LAYER_SCALES.last() * 0.6f,
                 BlurMaskFilter.Blur.NORMAL
             )
         }
@@ -124,15 +116,33 @@ fun MatrixBackground(
             }
         }
     }
+    val frontPaints = remember(density, glyphSize) {
+        FRONT_LAYER_SCALES.map { scale ->
+            Paint().apply {
+                isAntiAlias = true
+                typeface = Typeface.MONOSPACE
+                textAlign = Paint.Align.CENTER
+                textSize = with(density) { glyphSize.toPx() } * scale
+            }
+        }
+    }
     val singleGlyph = remember { CharArray(1) }
 
     BoxWithConstraints(modifier) {
         val columns = (maxWidth / columnWidth).toInt().coerceAtLeast(1)
         val rows = (maxHeight / rowHeight).toInt().coerceAtLeast(1)
-        val simulation = remember(columns, seed, botWords) { MatrixSimulation(columnCount = columns, seed = seed, extraPhrases = botWords) }
+        val simulation = remember(columns, seed, botWords) { MatrixSimulation(columnCount = (columns + 1) / 2, seed = seed, extraPhrases = botWords) }
         val rowHeightPx = with(density) { rowHeight.toPx() }
         val columnWidthPx = with(density) { columnWidth.toPx() }
-        val baselineOffset = (rowHeightPx - (glyphPaint.descent() - glyphPaint.ascent())) / 2f - glyphPaint.ascent()
+        val frontBaselines = frontPaints.map { paint ->
+            (rowHeightPx - (paint.descent() - paint.ascent())) / 2f - paint.ascent()
+        }
+        val baselineOffset = frontBaselines.last()
+        val frontSimulations = remember(seed, columns) {
+            (0 until FRONT_MID_LAYERS).map { layer ->
+                MatrixSimulation(columnCount = (columns + 1) / 2, seed = seed + 0x51F7 + layer * 104_729)
+            }
+        }
         val backSimulations = remember(seed) {
             (0 until BACK_LAYER_COUNT).map { layer ->
                 MatrixSimulation(columnCount = BACK_STREAM_COUNT, seed = seed + 0x9E37 + layer * 7919)
@@ -147,6 +157,7 @@ fun MatrixBackground(
             val word = frame.word
             val headTick = (elapsed / HEAD_TICK_MILLIS).toInt()
             val canvas = drawContext.canvas.nativeCanvas
+            val mainPaint = frontPaints.last()
 
             backSimulations.forEachIndexed { layerIndex, backSimulation ->
                 val backPaint = backPaints[layerIndex]
@@ -171,6 +182,28 @@ fun MatrixBackground(
                             row * rowHeightPx + backBaselineOffset,
                             backPaint
                         )
+                    }
+                }
+            }
+
+            frontSimulations.forEachIndexed { layerIndex, frontSimulation ->
+                val frontPaint = frontPaints[layerIndex]
+                val frontBaseline = frontBaselines[layerIndex]
+                val layerDim = FRONT_DIM_NEAR - (FRONT_DIM_NEAR - FRONT_DIM_FAR) *
+                    layerIndex / (FRONT_MID_LAYERS - 1).coerceAtLeast(1)
+                val frontFrame = frontSimulation.frameAt(
+                    elapsed * 100L / (FRONT_TIME_SCALES[layerIndex] * 100f).toLong(), rows
+                )
+                frontFrame.columns.forEach { columnFrame ->
+                    val column = columnFrame.column
+                    val x = column.xFraction * size.width
+                    for (row in frontSimulation.visibleRows(columnFrame, rows)) {
+                        val distance = columnFrame.headRow - row
+                        val alpha = frontSimulation.fadeAlpha(distance, column.trailRows) * dim * layerDim
+                        if (alpha < MIN_VISIBLE_ALPHA) continue
+                        singleGlyph[0] = MatrixGlyphs.glyph(column.seed, columnFrame.cycleIndex, row)
+                        frontPaint.color = BodyGlyphColor.copy(alpha = alpha.coerceIn(0f, 1f)).toArgb()
+                        canvas.drawText(singleGlyph, 0, 1, x, row * rowHeightPx + frontBaseline, frontPaint)
                     }
                 }
             }
@@ -202,7 +235,7 @@ fun MatrixBackground(
                             headGlowPaint
                         )
                     }
-                    glyphPaint.color = (if (isHead) HeadGlyphColor else BodyGlyphColor)
+                    mainPaint.color = (if (isHead) HeadGlyphColor else BodyGlyphColor)
                         .copy(alpha = alpha.coerceAtMost(1f))
                         .toArgb()
                     canvas.drawText(
@@ -211,7 +244,7 @@ fun MatrixBackground(
                         1,
                         x,
                         row * rowHeightPx + baselineOffset,
-                        glyphPaint
+                        mainPaint
                     )
                 }
             }
@@ -219,7 +252,7 @@ fun MatrixBackground(
             word?.let { assembled ->
                 val wordAlpha = (assembled.alpha * dim * WORD_BRIGHTNESS).coerceIn(0f, 1f)
                 if (wordAlpha >= MIN_VISIBLE_ALPHA) {
-                    glyphPaint.color = BodyGlyphColor.copy(alpha = wordAlpha).toArgb()
+                    mainPaint.color = BodyGlyphColor.copy(alpha = wordAlpha).toArgb()
                     for (index in 0 until assembled.settledLetters) {
                         val column = assembled.columnOf(index)
                         val row = assembled.rowOf(index)
@@ -228,13 +261,13 @@ fun MatrixBackground(
                             assembled.letter(index),
                             simulation.columns[column].xFraction * size.width,
                             row * rowHeightPx + baselineOffset,
-                            glyphPaint
+                            mainPaint
                         )
                     }
                 }
             }
 
-            drawBursts(bursts, canvas, glyphPaint, rowHeightPx, singleGlyph, elapsed)
+            drawBursts(bursts, canvas, mainPaint, rowHeightPx, singleGlyph, elapsed)
 
             frame.glitch?.let { glitch ->
                 val color = if (glitch.tone == GlitchTone.RED) GlitchRed else GlitchAmber
@@ -272,7 +305,7 @@ fun MatrixBackground(
                             val glyphRow = row.toInt() + index
                             if (glyphRow > rows - 1) return@forEachIndexed
                             singleGlyph[0] = char
-                            glyphPaint.color = color
+                            mainPaint.color = color
                                 .copy(alpha = (glitch.alpha * (1f - index / 48f)).coerceIn(0.25f, 1f))
                                 .toArgb()
                             canvas.drawText(
@@ -281,7 +314,7 @@ fun MatrixBackground(
                                 1,
                                 x,
                                 glyphRow * rowHeightPx + baselineOffset,
-                                glyphPaint
+                                mainPaint
                             )
                         }
                     }
@@ -344,6 +377,11 @@ private const val FRAME_INTERVAL_MILLIS = 33L
 private const val HEAD_TICK_MILLIS = 120L
 private const val HEAD_THRESHOLD_ROWS = 0.9f
 private const val HEAD_BOOST = 2.1f
+private val FRONT_LAYER_SCALES = listOf(0.70f, 0.92f, 1.14f, 1.38f)
+private val FRONT_TIME_SCALES = listOf(1.85f, 1.5f, 1.2f)
+private const val FRONT_MID_LAYERS = 3
+private const val FRONT_DIM_NEAR = 0.62f
+private const val FRONT_DIM_FAR = 0.40f
 private const val MIN_VISIBLE_ALPHA = 0.02f
 private const val GLITCH_TEXT_SCALE = 0.92f
 private const val WORD_BRIGHTNESS = 1.45f

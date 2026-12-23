@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Speed
 import tech.sharko.vpn.ui.components.NavChrome
 import tech.sharko.vpn.ui.components.SharkoIconButton
+import tech.sharko.vpn.ui.components.SharkoCard
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
 import tech.sharko.vpn.ui.theme.SharkoTheme
@@ -105,7 +106,7 @@ fun ServersScreen(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
         )
         StructuralRule(thickness = 2.dp, color = colors.lineStrong)
-        Column(Modifier.padding(20.dp)) {
+        SharkoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             GridSearchField(
                 value = state.query,
                 onValueChange = onQueryChange,
@@ -142,7 +143,6 @@ fun ServersScreen(
                 )
             }
         }
-        StructuralRule(thickness = 2.dp, color = colors.lineStrong)
 
         if (state.filtered.isEmpty()) {
             EmptyState(
@@ -152,6 +152,10 @@ fun ServersScreen(
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 itemsIndexed(state.filtered, key = { _, item -> item.id }) { index, profile ->
+                    SharkoCard(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        borderColor = if (profile.id == state.selectedId) colors.signal else SharkoTheme.colors.cardBorder
+                    ) {
                     ServerRow(
                         index = index + 1,
                         profile = profile,
@@ -163,7 +167,7 @@ fun ServersScreen(
                         onExportQr = { onExportQr(profile) },
                         onDelete = { onDelete(profile) }
                     )
-                    StructuralRule()
+                    }
                 }
             }
         }
@@ -189,10 +193,9 @@ private fun ServerRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (selected) colors.surfaceAlt else colors.canvas)
             .clickable(role = Role.RadioButton, onClick = onSelect)
             .semantics { contentDescription = "${profile.name} ${profile.protocol.display}" }
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

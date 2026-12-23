@@ -35,6 +35,7 @@ import tech.sharko.vpn.domain.model.LogLevel
 import tech.sharko.vpn.domain.model.LogRecord
 import tech.sharko.vpn.ui.components.EmptyState
 import tech.sharko.vpn.ui.components.FilterChip
+import tech.sharko.vpn.ui.components.SharkoCard
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
 import tech.sharko.vpn.ui.theme.SharkoTheme
@@ -85,7 +86,7 @@ fun LogScreen(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
         )
         StructuralRule(thickness = 2.dp, color = colors.lineStrong)
-        Column(Modifier.padding(20.dp)) {
+        SharkoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -127,7 +128,6 @@ fun LogScreen(
                 )
             }
         }
-        StructuralRule(thickness = 2.dp, color = colors.lineStrong)
         if (filtered.isEmpty()) {
             EmptyState(
                 title = stringResource(R.string.log_empty_title),
@@ -136,8 +136,9 @@ fun LogScreen(
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(filtered, key = { it.id }) { record ->
-                    LogRow(record)
-                    StructuralRule()
+                    SharkoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        LogRow(record)
+                    }
                 }
             }
         }
@@ -154,7 +155,7 @@ private fun LogRow(record: LogRecord) {
         LogLevel.WARN -> colors.signal
         LogLevel.ERROR -> colors.signal
     }
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = Formatters.timestamp(record.timestamp),
