@@ -49,9 +49,10 @@ fun MatrixBackground(
     columnWidth: Dp = 9.dp,
     rowHeight: Dp = 10.dp,
     glyphSize: TextUnit = 11.sp,
-    dim: Float = 0.5f,
+    dim: Float = 0.7f,
     seed: Int = MatrixSimulation.DEFAULT_SEED,
-    bursts: List<MatrixBurst> = emptyList()
+    bursts: List<MatrixBurst> = emptyList(),
+    botWords: List<String> = emptyList()
 ) {
     if (!enabled) return
 
@@ -105,7 +106,7 @@ fun MatrixBackground(
     BoxWithConstraints(modifier) {
         val columns = (maxWidth / columnWidth).toInt().coerceAtLeast(1)
         val rows = (maxHeight / rowHeight).toInt().coerceAtLeast(1)
-        val simulation = remember(columns, seed) { MatrixSimulation(columnCount = columns, seed = seed) }
+        val simulation = remember(columns, seed, botWords) { MatrixSimulation(columnCount = columns, seed = seed, extraPhrases = botWords) }
         val rowHeightPx = with(density) { rowHeight.toPx() }
         val columnWidthPx = with(density) { columnWidth.toPx() }
         val baselineOffset = (rowHeightPx - (glyphPaint.descent() - glyphPaint.ascent())) / 2f - glyphPaint.ascent()
@@ -175,11 +176,8 @@ fun MatrixBackground(
                         val column = assembled.columnOf(index)
                         val row = assembled.rowOf(index)
                         if (column !in 0 until simulation.columns.size || row !in 0 until rows) continue
-                        singleGlyph[0] = assembled.text[index]
                         canvas.drawText(
-                            singleGlyph,
-                            0,
-                            1,
+                            assembled.letter(index),
                             simulation.columns[column].xFraction * size.width,
                             row * rowHeightPx + baselineOffset,
                             glyphPaint

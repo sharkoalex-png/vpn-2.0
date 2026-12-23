@@ -185,8 +185,8 @@ class MatrixSimulationTest {
         val firstStart = wordStarts(simulation, horizonMillis = 40_000L).first()
         val hold = requireNotNull(simulation.wordAt(firstStart + simulation.wordAssembleMillis + 100L, rows))
 
-        assertEquals(hold.text.length, hold.settledLetters)
-        assertTrue(hold.lettersSettledCount() == hold.text.length)
+        assertEquals(MatrixGlyphs.cellCount(hold.text), hold.settledLetters)
+        assertTrue(hold.lettersSettledCount() == MatrixGlyphs.cellCount(hold.text))
         assertEquals(1f, hold.alpha, 0.0001f)
 
         val assembling = requireNotNull(simulation.wordAt(firstStart + 20L, rows))
@@ -215,11 +215,11 @@ class MatrixSimulationTest {
         samples.forEach { word ->
             assertTrue(word.startColumn >= 0)
             assertTrue(word.startRow >= 0)
-            val lastColumn = word.columnOf(word.text.lastIndex)
-            val lastRow = word.rowOf(word.text.lastIndex)
+            val lastColumn = word.columnOf(MatrixGlyphs.cellCount(word.text) - 1)
+            val lastRow = word.rowOf(MatrixGlyphs.cellCount(word.text) - 1)
             assertTrue(lastColumn < columnCount)
             assertTrue(lastRow < rows)
-            assertTrue(word.settledLetters in 0..word.text.length)
+            assertTrue(word.settledLetters in 0..MatrixGlyphs.cellCount(word.text))
         }
         assertEquals(2, samples.map { it.axis }.distinct().size)
     }
@@ -231,6 +231,22 @@ class MatrixSimulationTest {
         assertTrue(MatrixGlyphs.wordPhrases.any { it.contains("DPI") })
         assertTrue(MatrixGlyphs.wordPhrases.any { it.contains("ТСПУ") })
         assertTrue(MatrixGlyphs.wordPhrases.all { it.length <= 20 })
+        assertTrue(MatrixGlyphs.wordPhrases.any { it.contains("РКН НЕ ПРОЙДЕТ") })
+        assertTrue(MatrixGlyphs.wordPhrases.any { it.contains("🐶") })
+        assertTrue(MatrixGlyphs.wordPhrases.any { it.contains("SOBAKA_ZLO") })
+    }
+
+    @Test
+    fun `bot words join the phrase deck for the device`() {
+        val simulation = MatrixSimulation(
+            columnCount = 30,
+            seed = 41,
+            extraPhrases = listOf("ТЕСТ СЛОВО 🐶", "ТЕСТ СЛОВО 🐶")
+        )
+
+        assertTrue(simulation.phraseDeck.contains("ТЕСТ СЛОВО 🐶"))
+        assertEquals(1, simulation.phraseDeck.count { it == "ТЕСТ СЛОВО 🐶" })
+        assertTrue(simulation.phraseDeck.size >= MatrixGlyphs.wordPhrases.size)
     }
 
     @Test

@@ -21,7 +21,8 @@ data class SubscriptionInfo(
     val updateIntervalMinutes: Int? = null,
     val nodeCount: Int = 0,
     val updatedAt: Long? = null,
-    val lastError: String? = null
+    val lastError: String? = null,
+    val botWords: List<String> = emptyList()
 ) {
     val isConfigured: Boolean get() = url.isNotBlank()
 

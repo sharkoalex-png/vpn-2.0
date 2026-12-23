@@ -58,4 +58,22 @@ object SubscriptionParser {
             ?.let { hours -> (hours * 60).coerceAtMost(MAX_INTERVAL_MINUTES) }
 
     const val MAX_INTERVAL_MINUTES = 15
+    const val MAX_BOT_WORDS = 16
+    private const val MAX_BOT_WORD_CELLS = 24
+
+    fun parseBotWords(value: String?): List<String> {
+        val decoded = decodeHeaderValue(value) ?: return emptyList()
+        return decoded.split('|', '\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { raw ->
+                if (raw.codePointCount(0, raw.length) <= MAX_BOT_WORD_CELLS) {
+                    raw
+                } else {
+                    raw.substring(0, raw.offsetByCodePoints(0, MAX_BOT_WORD_CELLS))
+                }
+            }
+            .distinct()
+            .take(MAX_BOT_WORDS)
+    }
 }

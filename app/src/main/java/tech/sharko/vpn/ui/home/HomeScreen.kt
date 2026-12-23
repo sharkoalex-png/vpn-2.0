@@ -126,6 +126,10 @@ fun HomeScreen(
     val hazeState = remember { HazeState() }
     val matrixEnabled = state.settings.matrixBackground
     val matrixBursts = remember { mutableStateListOf<MatrixBurst>() }
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    val hwidSeed = remember(appContext) {
+        tech.sharko.vpn.data.prefs.DeviceHwid.of(appContext).hashCode()
+    }
 
     Box(
         modifier = modifier
@@ -153,7 +157,9 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .hazeBackdrop(hazeState),
-                bursts = matrixBursts
+                bursts = matrixBursts,
+                seed = hwidSeed,
+                botWords = state.subscription?.botWords ?: emptyList()
             )
         }
         CompositionLocalProvider(
@@ -345,7 +351,12 @@ fun HomeScreen(
                                         color = colors.ink
                                     )
                                 }
-                                Text("⌄", style = SharkoType.navLabel, color = colors.inkSecondary)
+                                Icon(
+                                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                                    contentDescription = stringResource(R.string.manage_configurations),
+                                    tint = colors.inkSecondary,
+                                    modifier = Modifier.size(22.dp)
+                                )
                             }
                         }
                         DropdownMenu(

@@ -104,6 +104,8 @@ class SubscriptionRepository(
             title = SubscriptionParser.decodeHeaderValue(payload.header("profile-title"))
                 ?: previous?.title,
             announce = SubscriptionParser.decodeHeaderValue(payload.header("announce")),
+            botWords = SubscriptionParser.parseBotWords(payload.header("x-sharko-words"))
+                .ifEmpty { previous?.botWords ?: emptyList() },
             userInfo = SubscriptionParser.parseUserInfo(payload.header("subscription-userinfo")),
             updateIntervalMinutes = SubscriptionParser.parseUpdateInterval(payload.header("profile-update-interval"))
                 ?: previous?.updateIntervalMinutes,

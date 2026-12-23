@@ -49,8 +49,12 @@ data class MatrixWord(
     val phase: WordPhase,
     val progress: Float,
     val settledLetters: Int,
-    val alpha: Float
+    val alpha: Float,
+    val cells: List<String> = emptyList()
 ) {
+    fun letter(index: Int): String =
+        cells.getOrNull(index)?.takeIf { it.isNotEmpty() } ?: text[index].toString()
+
     fun columnOf(index: Int): Int =
         if (axis == WordAxis.HORIZONTAL) startColumn + index else startColumn
 
@@ -84,7 +88,8 @@ class MatrixSimulation(
     val wordAssembleMillis: Long = DEFAULT_WORD_ASSEMBLE_MILLIS,
     val wordHoldMillis: Long = DEFAULT_WORD_HOLD_MILLIS,
     val wordDissolveMillis: Long = DEFAULT_WORD_DISSOLVE_MILLIS,
-    seed: Int = DEFAULT_SEED
+    seed: Int = DEFAULT_SEED,
+    extraPhrases: List<String> = emptyList()
 ) {
     init {
         require(columnCount > 0) { "at least one column is required" }
@@ -141,6 +146,10 @@ class MatrixSimulation(
 
     val glitchCycleMillis: Long = glitchEvents.last().startMillis + glitchDurationMillis
 
+    val phraseDeck: List<String> = (MatrixGlyphs.wordPhrases + extraPhrases)
+        .filter { MatrixGlyphs.cellCount(it) > 0 }
+        .distinct()
+
     private val wordRandom = Random(seed * 53 + 11)
 
     private class WordEvent(
@@ -158,7 +167,7 @@ class MatrixSimulation(
             add(
                 WordEvent(
                     startMillis = start,
-                    phraseIndex = wordRandom.nextInt(MatrixGlyphs.wordPhrases.size),
+                    phraseIndex = wordRandom.nextInt(phraseDeck.size),
                     axis = if (wordRandom.nextBoolean()) WordAxis.HORIZONTAL else WordAxis.VERTICAL,
                     columnFraction = wordRandom.nextFloat(),
                     rowFraction = wordRandom.nextFloat()
@@ -183,18 +192,19 @@ class MatrixSimulation(
             position >= it.startMillis && position < it.startMillis + wordTotalMillis
         } ?: return null
         val inWord = position - event.startMillis
-        val text = MatrixGlyphs.wordPhrases[event.phraseIndex]
+        val text = phraseDeck[event.phraseIndex % phraseDeck.size]
+        val cellCount = MatrixGlyphs.cellCount(text)
         val safeRows = rows.coerceAtLeast(1)
-        val horizontal = event.axis == WordAxis.HORIZONTAL && text.length <= columnCount
+        val horizontal = event.axis == WordAxis.HORIZONTAL && cellCount <= columnCount
         val lastColumn = if (horizontal) {
-            (columnCount - text.length).coerceAtLeast(0)
+            (columnCount - cellCount).coerceAtLeast(0)
         } else {
             (columnCount - 1).coerceAtLeast(0)
         }
         val lastRow = if (horizontal) {
             (safeRows - 1).coerceAtLeast(0)
         } else {
-            (safeRows - text.length).coerceAtLeast(0)
+            (safeRows - cellCount).coerceAtLeast(0)
         }
         val phase = when {
             inWord < wordAssembleMillis -> WordPhase.ASSEMBLING
@@ -207,9 +217,9 @@ class MatrixSimulation(
             WordPhase.DISSOLVING -> (inWord - wordAssembleMillis - wordHoldMillis).toFloat() / wordDissolveMillis
         }.coerceIn(0f, 1f)
         val settledLetters = when (phase) {
-            WordPhase.ASSEMBLING -> ceil(progress * text.length).toInt().coerceIn(0, text.length)
-            WordPhase.HOLD -> text.length
-            WordPhase.DISSOLVING -> floor((1f - progress) * text.length).toInt().coerceIn(0, text.length)
+            WordPhase.ASSEMBLING -> ceil(progress * cellCount).toInt().coerceIn(0, cellCount)
+            WordPhase.HOLD -> cellCount
+            WordPhase.DISSOLVING -> floor((1f - progress) * cellCount).toInt().coerceIn(0, cellCount)
         }
         val alpha = when (phase) {
             WordPhase.ASSEMBLING -> WORD_MIN_ALPHA + (1f - WORD_MIN_ALPHA) * progress
@@ -224,7 +234,8 @@ class MatrixSimulation(
             phase = phase,
             progress = progress,
             settledLetters = settledLetters,
-            alpha = alpha
+            alpha = alpha,
+            cells = MatrixGlyphs.cells(text)
         )
     }
 
@@ -267,7 +278,7 @@ class MatrixSimulation(
     fun fadeAlpha(distanceRows: Float, trailRows: Int): Float {
         if (trailRows <= 0) return 0f
         val remaining = 1f - (distanceRows / trailRows).coerceIn(0f, 1f)
-        return remaining * remaining
+        return remaining * kotlin.math.sqrt(remaining)
     }
 
     fun visibleRows(frame: MatrixColumnFrame, rows: Int): IntRange {
@@ -296,10 +307,10 @@ class MatrixSimulation(
 
         const val MIN_SPEED = 9f
         const val MAX_SPEED = 26f
-        const val MIN_TRAIL = 10
-        const val MAX_TRAIL = 32
-        const val MIN_GAP = 2
-        const val MAX_GAP = 8
+        const val MIN_TRAIL = 14
+        const val MAX_TRAIL = 36
+        const val MIN_GAP = 1
+        const val MAX_GAP = 4
         const val MAX_PHASE_ROWS = 96f
 
         const val GLITCH_SLOW_FACTOR = 0.4f

@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -368,6 +369,7 @@ fun SettingsHubScreen(
     val context = LocalContext.current
     val hwid = remember { DeviceHwid.of(context) }
     val copyHwidDescription = stringResource(R.string.copy_hwid)
+    val botShareDescription = stringResource(R.string.bot_share)
 
     val hazeState = remember { HazeState() }
     val matrixEnabled = state.settings.matrixBackground
@@ -459,6 +461,47 @@ fun SettingsHubScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = null,
+                        tint = colors.signal,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SharkoCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    ModuleLabel(stringResource(R.string.bot_words))
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.bot_handle),
+                        style = SharkoType.mono,
+                        color = colors.ink
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clickable(role = Role.Button) {
+                            val shareText = context.getString(R.string.bot_share_text, hwid)
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(
+                                            "https://t.me/sobaka_zlo_bot?text=" +
+                                                java.net.URLEncoder.encode(shareText, "UTF-8")
+                                        )
+                                    )
+                                )
+                            }
+                        }
+                        .semantics { contentDescription = botShareDescription },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Send,
                         contentDescription = null,
                         tint = colors.signal,
                         modifier = Modifier.size(18.dp)
