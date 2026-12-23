@@ -52,10 +52,13 @@ fun BottomGridBar(
     ) {
         cells.forEach { cell ->
             val active = cell.route == currentRoute
+            if (!active) {
+                Spacer(Modifier.weight(1f))
+                return@forEach
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .navSurface(container = navContainer(active))
                     .sharkoPressable(role = Role.Tab) { onSelect(cell) }
                     .semantics {
                         contentDescription = "${cell.index} ${cell.label}"
