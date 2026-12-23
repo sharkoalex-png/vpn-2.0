@@ -62,9 +62,9 @@ fun BottomGridBar(
             }
             Column(
                 modifier = Modifier
-                    .clip(NavChrome.shape)
+                    .clip(CardShape)
                     .then(plateSurface)
-                    .border(1.dp, NavChrome.outline, NavChrome.shape)
+                    .border(1.dp, SharkoTheme.colors.cardBorder, CardShape)
                     .sharkoPressable(role = Role.Tab) { onSelect(cell) }
                     .semantics {
                         contentDescription = "${cell.index} ${cell.label}"
