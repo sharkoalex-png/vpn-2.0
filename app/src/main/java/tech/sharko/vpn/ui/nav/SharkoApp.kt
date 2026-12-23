@@ -3,9 +3,12 @@ package tech.sharko.vpn.ui.nav
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -52,7 +55,9 @@ import tech.sharko.vpn.ui.settings.SettingsPages
 import tech.sharko.vpn.ui.theme.SharkoTheme
 
 object NavMotion {
-    const val PAGE_MILLIS = 420
+    const val PAGE_MILLIS = 460
+    const val DEPTH_SCALE = 0.94f
+    const val DEPTH_ALPHA = 0.5f
     const val ENTER_MILLIS = 320
     const val EXIT_MILLIS = 280
     const val FADE_IN_MILLIS = 240
@@ -60,6 +65,26 @@ object NavMotion {
     const val ENTER_SLIDE_DIVISOR = 6
     const val EXIT_SLIDE_DIVISOR = 8
 }
+
+private val PageEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+
+private fun depthOut(): ExitTransition =
+    scaleOut(
+        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
+        targetScale = NavMotion.DEPTH_SCALE
+    ) + fadeOut(
+        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
+        targetAlpha = NavMotion.DEPTH_ALPHA
+    )
+
+private fun depthIn(): EnterTransition =
+    scaleIn(
+        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
+        initialScale = NavMotion.DEPTH_SCALE
+    ) + fadeIn(
+        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
+        initialAlpha = NavMotion.DEPTH_ALPHA
+    )
 
 object Routes {
     const val HOME = "home"
@@ -144,7 +169,7 @@ fun SharkoApp(
                 route = Routes.HOME,
                 exitTransition = {
                     if (targetState.destination.route == Routes.SETTINGS) {
-                        ExitTransition.None
+                        depthOut()
                     } else {
                         slideOutHorizontally(
                             animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
@@ -154,7 +179,7 @@ fun SharkoApp(
                 },
                 popEnterTransition = {
                     if (initialState.destination.route == Routes.SETTINGS) {
-                        EnterTransition.None
+                        depthIn()
                     } else {
                         slideInHorizontally(
                             animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
@@ -244,13 +269,15 @@ fun SharkoApp(
                 route = Routes.SETTINGS,
                 enterTransition = {
                     slideInHorizontally(
-                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
                         initialOffsetX = { width -> width }
                     )
                 },
+                exitTransition = { depthOut() },
+                popEnterTransition = { depthIn() },
                 popExitTransition = {
                     slideOutHorizontally(
-                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
                         targetOffsetX = { width -> width }
                     )
                 }
@@ -271,13 +298,15 @@ fun SharkoApp(
                 arguments = listOf(navArgument("page") { type = NavType.StringType }),
                 enterTransition = {
                     slideInHorizontally(
-                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
                         initialOffsetX = { width -> width }
                     )
                 },
+                exitTransition = { depthOut() },
+                popEnterTransition = { depthIn() },
                 popExitTransition = {
                     slideOutHorizontally(
-                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = PageEasing),
                         targetOffsetX = { width -> width }
                     )
                 }
