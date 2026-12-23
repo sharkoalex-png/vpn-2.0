@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import tech.sharko.vpn.Graph
+import tech.sharko.vpn.domain.model.AppSettings
 import tech.sharko.vpn.R
 import tech.sharko.vpn.ui.components.SwissDialog
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
@@ -34,6 +35,7 @@ fun LogRoute(modifier: Modifier = Modifier) {
         factory = viewModelFactory { initializer { LogViewModel(Graph.logRepository) } }
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val settings by Graph.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     var confirmingClear by remember { mutableStateOf(false) }
     val exportName = stringResource(R.string.log_export_name)
 
@@ -54,6 +56,7 @@ fun LogRoute(modifier: Modifier = Modifier) {
         onTodayChange = viewModel::setTodayOnly,
         onClear = { confirmingClear = true },
         onExport = { exportLauncher.launch(exportName) },
+        matrixEnabled = settings.matrixBackground,
         modifier = modifier
     )
 

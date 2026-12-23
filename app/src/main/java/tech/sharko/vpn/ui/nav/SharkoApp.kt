@@ -50,12 +50,12 @@ import tech.sharko.vpn.ui.settings.SettingsPages
 import tech.sharko.vpn.ui.theme.SharkoTheme
 
 object NavMotion {
-    const val ENTER_MILLIS = 240
-    const val EXIT_MILLIS = 200
-    const val FADE_IN_MILLIS = 180
-    const val FADE_OUT_MILLIS = 140
-    const val ENTER_SLIDE_DIVISOR = 5
-    const val EXIT_SLIDE_DIVISOR = 12
+    const val ENTER_MILLIS = 320
+    const val EXIT_MILLIS = 280
+    const val FADE_IN_MILLIS = 240
+    const val FADE_OUT_MILLIS = 200
+    const val ENTER_SLIDE_DIVISOR = 6
+    const val EXIT_SLIDE_DIVISOR = 8
 }
 
 object Routes {

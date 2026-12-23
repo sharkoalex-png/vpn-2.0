@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import tech.sharko.vpn.Graph
 import tech.sharko.vpn.R
+import tech.sharko.vpn.domain.model.AppSettings
 import tech.sharko.vpn.domain.model.ServerProfile
 import tech.sharko.vpn.ui.util.FileIo
 
@@ -34,6 +35,7 @@ fun ServersRoute(initialAction: String? = null, modifier: Modifier = Modifier) {
         }
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val settings by Graph.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     var scanning by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<ServerProfile?>(null) }
     var manualEntry by remember { mutableStateOf(false) }
@@ -73,6 +75,7 @@ fun ServersRoute(initialAction: String? = null, modifier: Modifier = Modifier) {
         onEdit = viewModel::beginEdit,
         onExportQr = viewModel::showQr,
         onDelete = { pendingDelete = it },
+        matrixEnabled = settings.matrixBackground,
         modifier = modifier
     )
 
