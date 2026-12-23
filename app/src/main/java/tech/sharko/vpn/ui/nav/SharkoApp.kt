@@ -1,5 +1,7 @@
 package tech.sharko.vpn.ui.nav
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -50,6 +52,7 @@ import tech.sharko.vpn.ui.settings.SettingsPages
 import tech.sharko.vpn.ui.theme.SharkoTheme
 
 object NavMotion {
+    const val PAGE_MILLIS = 420
     const val ENTER_MILLIS = 320
     const val EXIT_MILLIS = 280
     const val FADE_IN_MILLIS = 240
@@ -137,7 +140,29 @@ fun SharkoApp(
                 ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
             }
         ) {
-            composable(Routes.HOME) {
+            composable(
+                route = Routes.HOME,
+                exitTransition = {
+                    if (targetState.destination.route == Routes.SETTINGS) {
+                        ExitTransition.None
+                    } else {
+                        slideOutHorizontally(
+                            animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
+                            targetOffsetX = { width -> -width / NavMotion.EXIT_SLIDE_DIVISOR }
+                        ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
+                    }
+                },
+                popEnterTransition = {
+                    if (initialState.destination.route == Routes.SETTINGS) {
+                        EnterTransition.None
+                    } else {
+                        slideInHorizontally(
+                            animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
+                            initialOffsetX = { width -> -width / NavMotion.ENTER_SLIDE_DIVISOR }
+                        ) + fadeIn(tween(NavMotion.FADE_IN_MILLIS))
+                    }
+                }
+            ) {
                 HomeRoute(
                     onConnect = onConnectRequested,
                     onDisconnect = onDisconnectRequested,
@@ -161,7 +186,21 @@ fun SharkoApp(
                 ServersRoute(initialAction = entry.arguments?.getString("import"))
             }
             composable(Routes.LOG) { LogRoute() }
-            composable(Routes.SETTINGS) {
+            composable(
+                route = Routes.SETTINGS,
+                enterTransition = {
+                    slideInHorizontally(
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { width -> width }
+                    )
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        targetOffsetX = { width -> width }
+                    )
+                }
+            ) {
                 SettingsRoute(
                     onOpenPage = { page ->
                         when (page) {
