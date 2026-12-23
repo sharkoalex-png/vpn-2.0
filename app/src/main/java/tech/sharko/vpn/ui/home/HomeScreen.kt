@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -181,23 +183,17 @@ fun HomeScreen(
                                 )
                             )
                         }
-                        var holdStarted = false
-                        while (true) {
-                            val event = awaitPointerEvent(50L)
-                            if (event != null && event.changes.all { !it.pressed }) break
-                            if (!holdStarted &&
-                                android.os.SystemClock.uptimeMillis() - down.uptimeMillis >= 180L
-                            ) {
-                                holdStarted = true
-                                runCatching {
-                                    vibe.vibrate(
-                                        android.os.VibrationEffect.createWaveform(
-                                            longArrayOf(0L, 40L, 60L),
-                                            1
-                                        )
+                        val hold = awaitLongPressOrCancellation(down.id)
+                        if (hold != null) {
+                            runCatching {
+                                vibe.vibrate(
+                                    android.os.VibrationEffect.createWaveform(
+                                        longArrayOf(0L, 40L, 60L),
+                                        1
                                     )
-                                }
+                                )
                             }
+                            waitForUpOrCancellation()
                         }
                         runCatching { vibe.cancel() }
                     }

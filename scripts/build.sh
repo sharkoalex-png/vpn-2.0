@@ -25,7 +25,8 @@ if [[ ! -f local.properties && -z "${ANDROID_HOME:-}" && -z "${ANDROID_SDK_ROOT:
 fi
 
 echo "==> gradle ${tasks[*]}"
-./gradlew --no-daemon "${tasks[@]}"
+if [[ -x ./gradlew ]]; then GRADLE_BIN=./gradlew; else GRADLE_BIN=gradle; fi
+"$GRADLE_BIN" --no-daemon "${tasks[@]}"
 
 apk="app/build/outputs/apk/debug/app-debug.apk"
 if [[ ! -f "$apk" ]]; then

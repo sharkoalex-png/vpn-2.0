@@ -54,7 +54,11 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_ASSET: ${{ inputs.asset_name }}
         run: |
-          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          VERSION=$(sed -n 's/.*val sharkoVersion = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          if [ -z "$VERSION" ]; then
+            echo "Не удалось определить версию из app/build.gradle.kts" >&2
+            exit 1
+          fi
           TAG="${INPUT_TAG:-v${VERSION}}"
           ASSET="${INPUT_ASSET:-app-debug.apk}"
           SRC="app/build/outputs/apk/debug/app-debug.apk"
