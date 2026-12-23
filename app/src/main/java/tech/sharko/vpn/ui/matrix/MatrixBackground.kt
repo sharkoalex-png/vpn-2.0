@@ -46,7 +46,7 @@ data class MatrixBurst(
 fun MatrixBackground(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    columnWidth: Dp = 8.dp,
+    columnWidth: Dp = 6.dp,
     rowHeight: Dp = 9.dp,
     glyphSize: TextUnit = 12.sp,
     dim: Float = 0.7f,
@@ -297,16 +297,16 @@ private fun drawBursts(
     }
 }
 
-private const val BURST_LIFETIME_MILLIS = 1_000L
-private const val BURST_GLYPH_COUNT = 26
-private const val BURST_GRAVITY_ROWS = 26f
-private const val BURST_GLYPH_TICK_MILLIS = 120L
+private const val BURST_LIFETIME_MILLIS = 900L
+private const val BURST_GLYPH_COUNT = 60
+private const val BURST_GRAVITY_ROWS = 30f
+private const val BURST_GLYPH_TICK_MILLIS = 90L
 private const val BACK_LAYER_COUNT = 8
-private const val BACK_STREAM_COUNT = 3
+private const val BACK_STREAM_COUNT = 5
 private const val BACK_GLYPH_MIN_SCALE = 0.40f
 private const val BACK_GLYPH_MAX_SCALE = 0.80f
-private const val BACK_DIM_NEAR = 0.55f
-private const val BACK_DIM_FAR = 0.15f
+private const val BACK_DIM_NEAR = 0.62f
+private const val BACK_DIM_FAR = 0.22f
 private const val BACK_TIME_SCALE = 2L
 private const val MAX_FRAME_STEP_MILLIS = 64L
 private const val FRAME_INTERVAL_MILLIS = 33L

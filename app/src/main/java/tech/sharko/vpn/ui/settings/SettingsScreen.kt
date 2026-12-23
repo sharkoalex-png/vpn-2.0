@@ -383,15 +383,15 @@ fun SettingsHubScreen(
     androidx.compose.runtime.LaunchedEffect(matrixEnabled) {
         if (!matrixEnabled) return@LaunchedEffect
         val sweepMillis = 420L
-        val stepMillis = 35L
+        val stepMillis = 30L
         var elapsed = 0L
         while (elapsed < sweepMillis) {
-            matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 1_200L }
-            while (matrixBursts.size > 28) matrixBursts.removeAt(0)
-            repeat(5) { i ->
+            matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 900L }
+            while (matrixBursts.size > 72) matrixBursts.removeAt(0)
+            repeat(12) { i ->
                 matrixBursts.add(
                     tech.sharko.vpn.ui.matrix.MatrixBurst(
-                        x = kotlin.random.Random.nextFloat() * 48f,
+                        x = kotlin.random.Random.nextFloat() * 56f,
                         y = kotlin.random.Random.nextFloat() * screenHPx,
                         startMillis = System.currentTimeMillis(),
                         seed = (elapsed.toInt() * 31 + i * 977) xor 0x2F6A
@@ -461,7 +461,10 @@ fun SettingsHubScreen(
 
         SectionHeader(index = "01", title = stringResource(R.string.settings_information))
         SharkoCard {
-            InfoRow(stringResource(R.string.app_version), BuildConfig.VERSION_NAME)
+            InfoRow(
+                stringResource(R.string.app_version),
+                "ST.V" + BuildConfig.VERSION_NAME.removeSuffix("-debug")
+            )
             Spacer(Modifier.height(10.dp))
             CardDivider()
             Spacer(Modifier.height(10.dp))

@@ -176,8 +176,8 @@ fun HomeScreen(
                         runCatching {
                             vibe.vibrate(
                                 android.os.VibrationEffect.createOneShot(
-                                    18L,
-                                    android.os.VibrationEffect.DEFAULT_AMPLITUDE
+                                    32L,
+                                    255
                                 )
                             )
                         }

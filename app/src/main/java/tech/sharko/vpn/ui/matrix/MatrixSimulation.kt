@@ -307,10 +307,10 @@ class MatrixSimulation(
 
         const val MIN_SPEED = 9f
         const val MAX_SPEED = 26f
-        const val MIN_TRAIL = 14
-        const val MAX_TRAIL = 36
-        const val MIN_GAP = 1
-        const val MAX_GAP = 4
+        const val MIN_TRAIL = 20
+        const val MAX_TRAIL = 48
+        const val MIN_GAP = 0
+        const val MAX_GAP = 2
         const val MAX_PHASE_ROWS = 96f
 
         const val GLITCH_SLOW_FACTOR = 0.4f
