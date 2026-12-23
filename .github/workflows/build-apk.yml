@@ -52,8 +52,6 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          MIRROR: sharkoalex-png/vpn-releases
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_ASSET: ${{ inputs.asset_name }}
         run: |
@@ -66,16 +64,7 @@ jobs:
           ASSET="${INPUT_ASSET:-app-debug.apk}"
           SRC="app/build/outputs/apk/debug/app-debug.apk"
           if [ "$ASSET" != "app-debug.apk" ]; then cp "$SRC" "$ASSET"; else ASSET="$SRC"; fi
-          publish () {
-            GH_TOKEN="$1" gh release view "$TAG" -R "$2" >/dev/null 2>&1 || \
-              GH_TOKEN="$1" gh release create "$TAG" -R "$2" \
-                --title "SHARKO TECH // VPN ${VERSION} (debug)" \
-                --notes "Debug APK built by GitHub Actions from ${GITHUB_SHA:0:7}. Автообновление подписки каждые 15 минут. База: v1.7.0."
-            GH_TOKEN="$1" gh release upload "$TAG" "$ASSET" --clobber -R "$2"
-          }
-          publish "$GH_TOKEN" "$GITHUB_REPOSITORY"
-          if [ -n "$RELEASES_TOKEN" ]; then
-            publish "$RELEASES_TOKEN" "$MIRROR"
-          else
-            echo "RELEASES_TOKEN не задан — в публичное зеркало $MIRROR APK не выгружен" >&2
-          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "SHARKO TECH // VPN ${VERSION} (debug)" \
+            --notes "Debug APK built by GitHub Actions from ${GITHUB_SHA:0:7}. Автообновление подписки каждые 15 минут. База: v1.7.0."
+          gh release upload "$TAG" "$ASSET" --clobber
