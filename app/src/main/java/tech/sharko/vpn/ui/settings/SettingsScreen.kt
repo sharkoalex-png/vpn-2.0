@@ -374,6 +374,34 @@ fun SettingsHubScreen(
 
     val hazeState = remember { HazeState() }
     val matrixEnabled = state.settings.matrixBackground
+    val matrixDensity = androidx.compose.ui.platform.LocalDensity.current
+    val matrixConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+    val screenHPx = with(matrixDensity) { matrixConfiguration.screenHeightDp.dp.toPx() }
+    val matrixBursts = remember {
+        androidx.compose.runtime.mutableStateListOf<tech.sharko.vpn.ui.matrix.MatrixBurst>()
+    }
+    androidx.compose.runtime.LaunchedEffect(matrixEnabled) {
+        if (!matrixEnabled) return@LaunchedEffect
+        val sweepMillis = 420L
+        val stepMillis = 35L
+        var elapsed = 0L
+        while (elapsed < sweepMillis) {
+            matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 1_200L }
+            while (matrixBursts.size > 28) matrixBursts.removeAt(0)
+            repeat(5) { i ->
+                matrixBursts.add(
+                    tech.sharko.vpn.ui.matrix.MatrixBurst(
+                        x = kotlin.random.Random.nextFloat() * 48f,
+                        y = kotlin.random.Random.nextFloat() * screenHPx,
+                        startMillis = System.currentTimeMillis(),
+                        seed = (elapsed.toInt() * 31 + i * 977) xor 0x2F6A
+                    )
+                )
+            }
+            kotlinx.coroutines.delay(stepMillis)
+            elapsed += stepMillis
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -383,7 +411,8 @@ fun SettingsHubScreen(
             MatrixBackground(
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeBackdrop(hazeState)
+                    .hazeBackdrop(hazeState),
+                bursts = matrixBursts
             )
         }
         CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
