@@ -36,6 +36,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
+import tech.sharko.vpn.ui.components.CardDivider
+import tech.sharko.vpn.ui.components.SharkoCard
 import tech.sharko.vpn.ui.components.SharkoIconButton
 import tech.sharko.vpn.ui.components.PillShape
 import tech.sharko.vpn.R
@@ -75,16 +77,21 @@ fun RoutingScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenTitle(title = androidx.compose.ui.res.stringResource(R.string.settings_routing))
-        SettingsLink(
-            label = androidx.compose.ui.res.stringResource(R.string.split_apps_title),
-            onClick = onOpenSplitTunneling
-        )
-        SettingsLink(
-            label = androidx.compose.ui.res.stringResource(R.string.geo_resources_title),
-            onClick = onOpenGeoResources
-        )
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            SettingsLink(
+                label = androidx.compose.ui.res.stringResource(R.string.split_apps_title),
+                onClick = onOpenSplitTunneling
+            )
+            CardDivider()
+            SettingsLink(
+                label = androidx.compose.ui.res.stringResource(R.string.geo_resources_title),
+                onClick = onOpenGeoResources
+            )
+        }
+        Spacer(Modifier.height(12.dp))
         SectionHeader(index = "01", title = androidx.compose.ui.res.stringResource(R.string.domain_strategy))
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Column(Modifier.padding(horizontal = 0.dp, vertical = 0.dp)) {
             DomainStrategy.entries.forEach { strategy ->
                 ChoiceRow(
                     label = strategy.id,
@@ -92,6 +99,7 @@ fun RoutingScreen(
                     onClick = { onDomainStrategy(strategy) }
                 )
             }
+        }
         }
         SectionHeader(
             index = "02",
@@ -115,12 +123,13 @@ fun RoutingScreen(
                 description = androidx.compose.ui.res.stringResource(R.string.add_routing_rule)
             )
         }
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         if (state.settings.routingRules.isEmpty()) {
             Text(
                 androidx.compose.ui.res.stringResource(R.string.routing_rules_empty),
                 style = SharkoType.caption,
                 color = colors.inkSecondary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             )
         } else {
             state.settings.routingRules.forEach { rule ->
@@ -131,7 +140,7 @@ fun RoutingScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -146,8 +155,9 @@ fun RoutingScreen(
                         tint = colors.signal
                     )
                 }
-                StructuralRule()
+                CardDivider()
             }
+        }
         }
         Spacer(Modifier.height(20.dp))
     }
@@ -182,17 +192,20 @@ fun SplitTunnelingScreen(
     ) {
         ScreenTitle(title = androidx.compose.ui.res.stringResource(R.string.split_apps_title))
         SectionHeader(index = "01", title = androidx.compose.ui.res.stringResource(R.string.split_tunneling))
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         ToggleGridRow(
             title = androidx.compose.ui.res.stringResource(R.string.split_apps_title),
             checked = state.settings.splitTunnelingEnabled,
             onCheckedChange = onEnabled
         )
+        CardDivider()
         Text(
             androidx.compose.ui.res.stringResource(R.string.split_tunneling_explanation),
             style = SharkoType.body,
             color = colors.inkSecondary,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
+        CardDivider()
         ToggleGridRow(
             title = androidx.compose.ui.res.stringResource(R.string.split_bypass_mode),
             checked = state.settings.splitBypassMode,
@@ -206,13 +219,16 @@ fun SplitTunnelingScreen(
             ),
             style = SharkoType.caption,
             color = colors.inkMuted,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
+        }
+        Spacer(Modifier.height(12.dp))
         SectionHeader(
             index = "02",
             title = androidx.compose.ui.res.stringResource(R.string.installed_applications),
             trailing = if (state.isLoading) "…" else state.applications.size.toString()
         )
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         when {
             state.isLoading -> Text(
                 androidx.compose.ui.res.stringResource(R.string.loading_applications),
@@ -242,7 +258,7 @@ fun SplitTunnelingScreen(
                             role = Role.Checkbox,
                             onValueChange = { onToggleApplication(app.packageName) }
                         )
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -251,8 +267,9 @@ fun SplitTunnelingScreen(
                     }
                     CheckSquare(selected)
                 }
-                StructuralRule()
+                CardDivider()
             }
+        }
         }
         if (state.settings.splitTunnelingEnabled &&
             !state.settings.splitBypassMode &&
@@ -293,8 +310,12 @@ fun GeoResourcesScreen(
             modifier = Modifier.padding(20.dp)
         )
         SectionHeader(index = "01", title = androidx.compose.ui.res.stringResource(R.string.geo_files))
-        GeoAssetRow(state.resources.geosite)
-        GeoAssetRow(state.resources.geoip)
+        SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            GeoAssetRow(state.resources.geosite)
+            CardDivider()
+            GeoAssetRow(state.resources.geoip)
+        }
+        Spacer(Modifier.height(12.dp))
         if (state.refreshError != null) {
             Text(
                 androidx.compose.ui.res.stringResource(R.string.geo_update_error, state.refreshError),
@@ -303,12 +324,13 @@ fun GeoResourcesScreen(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
             )
         }
-        SharkoOutlineButton(
-            label = androidx.compose.ui.res.stringResource(R.string.geo_force_update),
-            onClick = onRefresh,
-            enabled = !busy,
-            modifier = Modifier.padding(20.dp)
-        )
+        SharkoCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            SharkoOutlineButton(
+                label = androidx.compose.ui.res.stringResource(R.string.geo_force_update),
+                onClick = onRefresh,
+                enabled = !busy
+            )
+        }
     }
     }
 }
@@ -316,7 +338,7 @@ fun GeoResourcesScreen(
 @Composable
 private fun GeoAssetRow(asset: GeoAssetStatus) {
     val colors = SharkoTheme.colors
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
         Text(asset.fileName.uppercase(), style = SharkoType.monoStrong, color = colors.ink)
         Spacer(Modifier.height(6.dp))
         Text(
@@ -367,7 +389,6 @@ private fun GeoAssetRow(asset: GeoAssetStatus) {
             Text(error, style = SharkoType.caption, color = colors.signal)
         }
     }
-    StructuralRule()
 }
 
 @Composable
@@ -447,7 +468,7 @@ private fun SettingsLink(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .sharkoClickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label.uppercase(), style = SharkoType.monoStrong, color = SharkoTheme.colors.ink)
@@ -459,7 +480,6 @@ private fun SettingsLink(label: String, onClick: () -> Unit) {
             modifier = Modifier.size(20.dp)
         )
     }
-    StructuralRule()
 }
 
 @Composable
@@ -492,7 +512,7 @@ private fun ToggleGridRow(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -503,7 +523,6 @@ private fun ToggleGridRow(
         )
         CheckSquare(checked)
     }
-    StructuralRule()
 }
 
 @Composable
