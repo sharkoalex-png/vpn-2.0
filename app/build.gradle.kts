@@ -54,8 +54,8 @@ android {
         applicationId = "tech.sharko.vpn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        val sharkoVersion = "2.0.2"
+        versionCode = 17
+        val sharkoVersion = "2.0.3"
         versionName = sharkoVersion
         manifestPlaceholders["appName"] = "st_V" + sharkoVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
