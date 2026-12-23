@@ -28,6 +28,7 @@ fun SettingsRoute(
         null -> SettingsHubScreen(state = state, onOpenPage = onOpenPage, modifier = modifier)
         SettingsPages.ROUTING -> RoutingScreen(
             state = state,
+            matrixEnabled = state.settings.matrixBackground,
             onDomainStrategy = viewModel::setDomainStrategy,
             onOpenSplitTunneling = { onOpenPage(SettingsPages.SPLIT_APPS) },
             onOpenGeoResources = { onOpenPage(SettingsPages.GEO_RESOURCES) },
@@ -45,6 +46,7 @@ fun SettingsRoute(
             val splitState by splitViewModel.uiState.collectAsStateWithLifecycle()
             SplitTunnelingScreen(
                 state = splitState,
+                matrixEnabled = state.settings.matrixBackground,
                 onEnabled = splitViewModel::setEnabled,
                 onBypassMode = splitViewModel::setBypassMode,
                 onToggleApplication = splitViewModel::toggleApplication,
@@ -61,6 +63,7 @@ fun SettingsRoute(
             val resourcesState by resourcesViewModel.uiState.collectAsStateWithLifecycle()
             GeoResourcesScreen(
                 state = resourcesState,
+                matrixEnabled = state.settings.matrixBackground,
                 onRefresh = resourcesViewModel::refresh,
                 modifier = modifier
             )
@@ -80,6 +83,7 @@ fun SettingsRoute(
         else -> SettingsInfoScreen(
             page = page,
             onOpenServers = onOpenServers,
+            matrixEnabled = state.settings.matrixBackground,
             modifier = modifier
         )
     }

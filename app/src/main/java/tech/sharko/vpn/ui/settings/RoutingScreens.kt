@@ -62,14 +62,15 @@ fun RoutingScreen(
     onOpenGeoResources: () -> Unit,
     onAddRule: (RoutingRule) -> Unit,
     onRemoveRule: (RoutingRule) -> Unit,
+    matrixEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val colors = SharkoTheme.colors
     var showAddRule by remember { mutableStateOf(false) }
+    tech.sharko.vpn.ui.matrix.MatrixRainBox(matrixEnabled = matrixEnabled, modifier = modifier) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas)
             .verticalScroll(rememberScrollState())
     ) {
         ScreenTitle(title = androidx.compose.ui.res.stringResource(R.string.settings_routing))
@@ -149,6 +150,7 @@ fun RoutingScreen(
         }
         Spacer(Modifier.height(20.dp))
     }
+    }
 
     if (showAddRule) {
         AddRoutingRuleDialog(
@@ -167,13 +169,14 @@ fun SplitTunnelingScreen(
     onEnabled: (Boolean) -> Unit,
     onBypassMode: (Boolean) -> Unit,
     onToggleApplication: (String) -> Unit,
+    matrixEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val colors = SharkoTheme.colors
+    tech.sharko.vpn.ui.matrix.MatrixRainBox(matrixEnabled = matrixEnabled, modifier = modifier) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas)
             .verticalScroll(rememberScrollState())
     ) {
         ScreenTitle(title = androidx.compose.ui.res.stringResource(R.string.split_apps_title))
@@ -263,20 +266,22 @@ fun SplitTunnelingScreen(
         }
         Spacer(Modifier.height(20.dp))
     }
+    }
 }
 
 @Composable
 fun GeoResourcesScreen(
     state: GeoResourcesUiState,
     onRefresh: () -> Unit,
+    matrixEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val colors = SharkoTheme.colors
     val busy = state.isRefreshing || state.resources.geosite.isDownloading || state.resources.geoip.isDownloading
+    tech.sharko.vpn.ui.matrix.MatrixRainBox(matrixEnabled = matrixEnabled, modifier = modifier) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas)
             .verticalScroll(rememberScrollState())
     ) {
         ScreenTitle(title = androidx.compose.ui.res.stringResource(R.string.geo_resources_title))
@@ -303,6 +308,7 @@ fun GeoResourcesScreen(
             enabled = !busy,
             modifier = Modifier.padding(20.dp)
         )
+    }
     }
 }
 

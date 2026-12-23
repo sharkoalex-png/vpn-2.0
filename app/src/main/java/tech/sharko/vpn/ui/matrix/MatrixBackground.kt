@@ -34,12 +34,15 @@ private val HeadGlyphColor = Color(0xFF7BF7B0)
 private val BodyGlyphColor = Color(0xFF35C46C)
 private val GlitchRed = Color(0xFFC95C5C)
 private val GlitchAmber = Color(0xFFD6A343)
+private val BurstHeadColor = Color(0xFFCCFFDF)
+private val BurstBodyColor = Color(0xFF6EE99A)
 
 data class MatrixBurst(
     val x: Float,
     val y: Float,
     val startMillis: Long,
-    val seed: Int
+    val seed: Int,
+    val alpha: Float = 1f
 )
 
 @Composable
@@ -289,8 +292,8 @@ private fun drawBursts(
             } else {
                 MatrixGlyphs.glyph(burst.seed, glyphIndex, tick)
             }
-            paint.color = (if (isHead) HeadGlyphColor else BodyGlyphColor)
-                .copy(alpha = alpha * (if (isHead) 1f else 0.85f))
+            paint.color = (if (isHead) BurstHeadColor else BurstBodyColor)
+                .copy(alpha = (alpha * burst.alpha * (if (isHead) 1f else 0.9f)).coerceIn(0f, 1f))
                 .toArgb()
             canvas.drawText(singleGlyph, 0, 1, burst.x + dx, burst.y + dy, paint)
         }
@@ -301,12 +304,12 @@ private const val BURST_LIFETIME_MILLIS = 900L
 private const val BURST_GLYPH_COUNT = 60
 private const val BURST_GRAVITY_ROWS = 30f
 private const val BURST_GLYPH_TICK_MILLIS = 90L
-private const val BACK_LAYER_COUNT = 8
-private const val BACK_STREAM_COUNT = 5
-private const val BACK_GLYPH_MIN_SCALE = 0.40f
-private const val BACK_GLYPH_MAX_SCALE = 0.80f
-private const val BACK_DIM_NEAR = 0.62f
-private const val BACK_DIM_FAR = 0.22f
+private const val BACK_LAYER_COUNT = 12
+private const val BACK_STREAM_COUNT = 4
+private const val BACK_GLYPH_MIN_SCALE = 0.30f
+private const val BACK_GLYPH_MAX_SCALE = 0.85f
+private const val BACK_DIM_NEAR = 0.68f
+private const val BACK_DIM_FAR = 0.10f
 private const val BACK_TIME_SCALE = 2L
 private const val MAX_FRAME_STEP_MILLIS = 64L
 private const val FRAME_INTERVAL_MILLIS = 33L

@@ -1,6 +1,11 @@
 package tech.sharko.vpn.ui.servers
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +59,8 @@ import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.StructuralRule
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.matrix.MatrixBackground
+import tech.sharko.vpn.ui.matrix.MatrixBurst
+import androidx.compose.ui.platform.LocalContext
 import tech.sharko.vpn.ui.theme.SharkoType
 import tech.sharko.vpn.ui.util.Formatters
 
@@ -74,12 +82,68 @@ fun ServersScreen(
 ) {
     val colors = SharkoTheme.colors
     val hazeState = remember { HazeState() }
-    Box(modifier = modifier.fillMaxSize().background(colors.canvas)) {
+    val bursts = remember { mutableStateListOf<MatrixBurst>() }
+    val context = LocalContext.current
+    val tapVibrator = remember(context) {
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE)
+                    as android.os.VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            }
+        }.getOrNull()
+    }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.canvas)
+            .pointerInput(matrixEnabled) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    if (!matrixEnabled) return@awaitEachGesture
+                    bursts.removeAll { System.currentTimeMillis() - it.startMillis > 2_000L }
+                    if (bursts.size >= 24) bursts.removeAt(0)
+                    bursts.add(
+                        MatrixBurst(
+                            x = down.position.x,
+                            y = down.position.y,
+                            startMillis = System.currentTimeMillis(),
+                            seed = (down.position.x.toInt() * 31 + down.position.y.toInt()) xor 0x2F6A
+                        )
+                    )
+                    tapVibrator?.let { vibe ->
+                        runCatching {
+                            vibe.vibrate(
+                                android.os.VibrationEffect.createOneShot(
+                                    32L,
+                                    255
+                                )
+                            )
+                        }
+                        val hold = awaitLongPressOrCancellation(down.id)
+                        if (hold != null) {
+                            runCatching {
+                                vibe.vibrate(
+                                    android.os.VibrationEffect.createWaveform(
+                                        longArrayOf(0L, 40L, 60L),
+                                        1
+                                    )
+                                )
+                            }
+                            waitForUpOrCancellation()
+                        }
+                        runCatching { vibe.cancel() }
+                    }
+                }
+            }    ) {
         if (matrixEnabled) {
             MatrixBackground(
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeBackdrop(hazeState)
+                    .hazeBackdrop(hazeState),
+                bursts = bursts
             )
         }
         CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
