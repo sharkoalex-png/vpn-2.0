@@ -157,6 +157,10 @@
     <string name="hwid">DEVICE HWID</string>
     <string name="hwid_unavailable">UNAVAILABLE</string>
     <string name="copy_hwid">COPY HWID</string>
+    <string name="bot_words">WORDS FROM BOT</string>
+    <string name="bot_handle">@sobaka_zlo_bot</string>
+    <string name="bot_share">SEND CODE TO BOT</string>
+    <string name="bot_share_text">HWID: %1$s</string>
     <string name="dns_primary">PRIMARY DNS</string>
     <string name="dns_secondary">SECONDARY DNS</string>
     <string name="dns_save">APPLY DNS</string>
