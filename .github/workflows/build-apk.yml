@@ -1,0 +1,65 @@
+name: Build debug APK
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (empty keeps v<version>)
+        required: false
+        default: ''
+      asset_name:
+        description: Asset file name (empty keeps app-debug.apk)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Unit tests
+        run: gradle --no-daemon testDebugUnitTest
+
+      - name: Compile instrumentation tests
+        run: gradle --no-daemon assembleDebugAndroidTest
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publish APK to release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_ASSET: ${{ inputs.asset_name }}
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          TAG="${INPUT_TAG:-v${VERSION}}"
+          ASSET="${INPUT_ASSET:-app-debug.apk}"
+          SRC="app/build/outputs/apk/debug/app-debug.apk"
+          if [ "$ASSET" != "app-debug.apk" ]; then cp "$SRC" "$ASSET"; else ASSET="$SRC"; fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "SHARKO TECH // VPN ${VERSION} (debug)" \
+            --notes "Debug APK built by GitHub Actions from ${GITHUB_SHA:0:7}. Автообновление подписки каждые 15 минут. База: v1.7.0."
+          gh release upload "$TAG" "$ASSET" --clobber
