@@ -8,19 +8,36 @@ object MatrixGlyphs {
 
     val pool: List<Char> = (DIGITS + LATIN + CYRILLIC + SPECIALS).toList()
 
+    fun cells(text: String): List<String> {
+        val result = ArrayList<String>(text.length)
+        var index = 0
+        while (index < text.length) {
+            val codePoint = text.codePointAt(index)
+            result.add(String(Character.toChars(codePoint)))
+            index += Character.charCount(codePoint)
+        }
+        return result
+    }
+
+    fun cellCount(text: String): Int = cells(text).size
+
+    const val BOT_HANDLE = "@sobaka_zlo_bot"
+
     val wordPhrases: List<String> = listOf(
-        "РКН НЕГОДУЕТ",
-        "ТСПУ В ШОКЕ",
-        "ПАКЕТЫ ПОТЕРЯНЫ",
-        "DPI НЕ ПРОЙДЕТ",
-        "НЕТ ЦЕНЗУРЕ",
+        "РКН НЕ ПРОЙДЕТ 🔥",
+        "РКН НЕГОДУЕТ 😤",
+        "ТСПУ В ШОКЕ 💀",
+        "ПАКЕТЫ ПОТЕРЯНЫ 📦",
+        "DPI НЕ ПРОЙДЕТ ✊",
+        "НЕТ ЦЕНЗУРЕ ✊",
         "ДОСТУП ОГРАНИЧЕН",
-        "СВОБОДА СЛОВА",
-        "ГЛУБОКИЙ ОБХОД",
-        "ТРАФИК ВОЗВРАЩЕН",
-        "ОБХОД DPI",
-        "ШИФРОВАННЫЙ КАНАЛ",
-        "ПИНГ В НОРМЕ"
+        "СВОБОДА СЛОВА 📢",
+        "ГЛУБОКИЙ ОБХОД 🕳",
+        "ТРАФИК ВОЗВРАЩЕН ♻",
+        "ОБХОД DPI ⚡",
+        "ШИФРОВАННЫЙ КАНАЛ 🔒",
+        "ПИНГ В НОРМЕ 📶",
+        "SOBAKA_ZLO 🐶"
     )
 
     val glitchPhrases: List<String> = listOf(
