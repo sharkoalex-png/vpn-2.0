@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Tune
@@ -94,6 +96,36 @@ object Routes {
     const val SETTINGS_PAGE = "settings/{page}"
 }
 
+private fun Modifier.sharkoSwipePages(
+    onSwipeLeft: () -> Unit,
+    onSwipeRight: () -> Unit
+): Modifier = pointerInput(Unit) {
+    var totalDrag = 0f
+    var tracking = false
+    detectHorizontalDragGestures(
+        onDragStart = {
+            totalDrag = 0f
+            tracking = true
+        },
+        onDragEnd = {
+            if (!tracking) return@detectHorizontalDragGestures
+            tracking = false
+            val threshold = size.width / 4f
+            if (totalDrag <= -threshold) {
+                onSwipeLeft()
+            } else if (totalDrag >= threshold) {
+                onSwipeRight()
+            }
+        },
+        onDragCancel = { tracking = false }
+    ) { change, dragAmount ->
+        if (tracking) {
+            totalDrag += dragAmount
+            change.consume()
+        }
+    }
+}
+
 @Composable
 fun SharkoApp(
     onConnectRequested: () -> Unit,
@@ -139,7 +171,24 @@ fun SharkoApp(
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .sharkoSwipePages(
+                    onSwipeLeft = {
+                        val route = navController.currentBackStackEntry?.destination?.route
+                        if (route == Routes.HOME) {
+                            navController.navigate(Routes.SETTINGS) {
+                                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+                    onSwipeRight = {
+                        if (navController.previousBackStackEntry != null) {
+                            navController.popBackStack()
+                        }
+                    }
+                ),
             enterTransition = {
                 slideInHorizontally(
                     animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),

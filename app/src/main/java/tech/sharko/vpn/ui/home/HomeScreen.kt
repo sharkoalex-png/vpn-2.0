@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -736,6 +737,15 @@ private fun NeonPowerButton(
         ),
         label = "power-breath"
     )
+    val drift by rememberInfiniteTransition(label = "power-drift").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "power-drift"
+    )
     val glowStrength by animateFloatAsState(
         targetValue = if (connected) 1f else 0f,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
@@ -754,31 +764,34 @@ private fun NeonPowerButton(
                 val radiusPulse = 0.94f + 0.12f * breath
                 val alphaPulse = glowStrength * (0.55f + 0.35f * breath)
                 val halo = ring * radiusPulse
+                val driftPhase = 0.5f + 0.5f * drift
+                val auraColor = lerp(neon, Color(0xFF00E5FF), 0.30f + 0.45f * driftPhase)
+                val auraBright = lerp(neonBright, Color(0xFF66F2FF), 0.30f + 0.45f * driftPhase)
 
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            neonBright.copy(alpha = 0.42f * alphaPulse),
-                            neon.copy(alpha = 0.18f * alphaPulse),
+                            auraBright.copy(alpha = 0.30f * alphaPulse * (0.72f + 0.28f * drift)),
+                            auraColor.copy(alpha = 0.10f * alphaPulse),
                             Color.Transparent
                         ),
                         center = center,
-                        radius = halo * 1.35f
+                        radius = halo * 3.5f
                     ),
-                    radius = halo * 1.35f,
+                    radius = halo * 3.5f,
                     center = center
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            neonBright.copy(alpha = 0.30f * alphaPulse),
-                            neon.copy(alpha = 0.12f * alphaPulse),
+                            auraBright.copy(alpha = 0.42f * alphaPulse * (0.72f + 0.28f * (1f - drift))),
+                            auraColor.copy(alpha = 0.16f * alphaPulse),
                             Color.Transparent
                         ),
                         center = center,
-                        radius = halo * 1.75f
+                        radius = halo * 2.7f
                     ),
-                    radius = halo * 1.75f,
+                    radius = halo * 2.7f,
                     center = center
                 )
                 drawCircle(
