@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -428,7 +429,7 @@ private fun SubscriptionCard(
             )
             Spacer(Modifier.width(8.dp))
             HeaderAction(
-                icon = Icons.Rounded.KeyboardArrowDown,
+                icon = Icons.Rounded.ChevronLeft,
                 description = stringResource(R.string.config_params_title),
                 onClick = onOpenParams
             )
@@ -560,11 +561,19 @@ private fun ServerParamsDialog(profile: ServerProfile?, onDismiss: () -> Unit) {
         title = stringResource(R.string.config_params_title),
         onDismiss = onDismiss,
         actions = {
-            Box(Modifier.weight(1f)) {
-                tech.sharko.vpn.ui.components.SharkoPrimaryButton(
-                    label = stringResource(R.string.close),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SharkoIconButton(
+                    icon = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.close),
                     onClick = onDismiss
                 )
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f)) {
+                    tech.sharko.vpn.ui.components.SharkoPrimaryButton(
+                        label = stringResource(R.string.close),
+                        onClick = onDismiss
+                    )
+                }
             }
         }
     ) {
