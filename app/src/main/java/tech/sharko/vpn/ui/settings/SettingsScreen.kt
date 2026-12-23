@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +61,11 @@ import tech.sharko.vpn.ui.components.SectionHeader
 import tech.sharko.vpn.ui.components.SharkoCard
 import tech.sharko.vpn.ui.components.SharkoOutlineButton
 import tech.sharko.vpn.ui.components.SharkoToggle
+import tech.sharko.vpn.ui.components.LocalHazeState
 import tech.sharko.vpn.ui.components.SwissDialog
+import tech.sharko.vpn.ui.components.hazeBackdrop
+import tech.sharko.vpn.ui.matrix.MatrixBackground
+import dev.chrisbanes.haze.HazeState
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
 
@@ -364,13 +369,27 @@ fun SettingsHubScreen(
     val hwid = remember { DeviceHwid.of(context) }
     val copyHwidDescription = stringResource(R.string.copy_hwid)
 
-    Column(
+    val hazeState = remember { HazeState() }
+    val matrixEnabled = state.settings.matrixBackground
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.canvas)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
     ) {
+        if (matrixEnabled) {
+            MatrixBackground(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeBackdrop(hazeState)
+            )
+        }
+        CompositionLocalProvider(LocalHazeState provides hazeState.takeIf { matrixEnabled }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
         Text(
             stringResource(R.string.section_settings),
             style = SharkoType.heroSmall,
@@ -450,6 +469,8 @@ fun SettingsHubScreen(
         Spacer(Modifier.height(12.dp))
         SharkoCreditPlate()
         Spacer(Modifier.height(24.dp))
+            }
+        }
     }
 }
 
@@ -499,8 +520,6 @@ fun SettingsInfoScreen(
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        SharkoCreditPlate()
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -511,17 +530,17 @@ private fun SharkoCreditPlate() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = "разработано в sharko.tech",
+                text = "DEVELOPED BY SHARKO.TECH",
                 style = SharkoType.monoStrong,
                 color = NeonGreen,
                 modifier = Modifier.blur(6.dp)
             )
             Text(
-                text = "разработано в sharko.tech",
+                text = "DEVELOPED BY SHARKO.TECH",
                 style = SharkoType.monoStrong,
                 color = NeonBright
             )
