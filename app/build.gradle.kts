@@ -55,7 +55,9 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 16
-        versionName = "2.0.2"
+        val sharkoVersion = "2.0.2"
+        versionName = sharkoVersion
+        manifestPlaceholders["appName"] = "st_V" + sharkoVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }

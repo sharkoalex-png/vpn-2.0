@@ -131,6 +131,16 @@ fun HomeScreen(
     val hwidSeed = remember(appContext) {
         tech.sharko.vpn.data.prefs.DeviceHwid.of(appContext).hashCode()
     }
+    var updateAvailable by remember {
+        mutableStateOf<tech.sharko.vpn.data.net.AppUpdate?>(null)
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val latest = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            tech.sharko.vpn.data.net.AppUpdateChecker().fetchLatest()
+        }
+        val current = tech.sharko.vpn.BuildConfig.VERSION_NAME.removeSuffix("-debug")
+        updateAvailable = latest?.takeIf { it.version.isNotBlank() && it.version != current }
+    }
     val vibrator = remember(appContext) {
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -295,6 +305,53 @@ fun HomeScreen(
                                     onChangeNode()
                                 }
                             )
+                        }
+                    }
+                }
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = updateAvailable != null,
+                    enter = androidx.compose.animation.slideInVertically(
+                        animationSpec = androidx.compose.animation.core.tween(320)
+                    ) { fullHeight -> -fullHeight } +
+                        androidx.compose.animation.fadeIn(
+                            androidx.compose.animation.core.tween(240)
+                        )
+                ) {
+                    updateAvailable?.let { update ->
+                        SharkoCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.update_available),
+                                        style = SharkoType.navLabel,
+                                        color = colors.signal
+                                    )
+                                    Text(
+                                        text = "st_V" + update.version,
+                                        style = SharkoType.monoIndex,
+                                        color = colors.inkSecondary
+                                    )
+                                }
+                                HeaderAction(
+                                    icon = Icons.Rounded.Refresh,
+                                    description = stringResource(R.string.update_button),
+                                    onClick = {
+                                        runCatching {
+                                            appContext.startActivity(
+                                                android.content.Intent(
+                                                    android.content.Intent.ACTION_VIEW,
+                                                    android.net.Uri.parse(update.apkUrl)
+                                                )
+                                            )
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }

@@ -161,6 +161,8 @@
     <string name="bot_handle">@sobaka_zlo_bot</string>
     <string name="bot_share">ОТПРАВИТЬ КОД БОТУ</string>
     <string name="bot_share_text">HWID: %1$s</string>
+    <string name="update_available">ДОСТУПНО ОБНОВЛЕНИЕ</string>
+    <string name="update_button">ОБНОВИТЬ</string>
     <string name="dns_primary">ОСНОВНОЙ DNS</string>
     <string name="dns_secondary">РЕЗЕРВНЫЙ DNS</string>
     <string name="dns_save">ПРИМЕНИТЬ DNS</string>
