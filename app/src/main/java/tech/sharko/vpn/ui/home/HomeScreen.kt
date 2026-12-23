@@ -5,6 +5,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
@@ -41,6 +42,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,6 +86,7 @@ import tech.sharko.vpn.ui.components.LocalHazeState
 import tech.sharko.vpn.ui.components.SwissDialog
 import tech.sharko.vpn.ui.components.hazeBackdrop
 import tech.sharko.vpn.ui.matrix.MatrixBackground
+import tech.sharko.vpn.ui.matrix.MatrixBurst
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
 import tech.sharko.vpn.ui.util.Formatters
@@ -120,18 +124,35 @@ fun HomeScreen(
 
     val hazeState = remember { HazeState() }
     val matrixEnabled = state.settings.matrixBackground
+    val matrixBursts = remember { mutableStateListOf<MatrixBurst>() }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.canvas)
             .statusBarsPadding()
+            .pointerInput(matrixEnabled) {
+                detectTapGestures { offset ->
+                    if (!matrixEnabled) return@detectTapGestures
+                    matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 2_000L }
+                    if (matrixBursts.size >= 8) matrixBursts.removeAt(0)
+                    matrixBursts.add(
+                        MatrixBurst(
+                            x = offset.x,
+                            y = offset.y,
+                            startMillis = System.currentTimeMillis(),
+                            seed = (offset.x.toInt() * 31 + offset.y.toInt()) xor 0x2F6A
+                        )
+                    )
+                }
+            }
     ) {
         if (matrixEnabled) {
             MatrixBackground(
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeBackdrop(hazeState)
+                    .hazeBackdrop(hazeState),
+                bursts = matrixBursts
             )
         }
         CompositionLocalProvider(
@@ -407,7 +428,7 @@ private fun SubscriptionCard(
             )
             Spacer(Modifier.width(8.dp))
             HeaderAction(
-                icon = Icons.Rounded.ChevronRight,
+                icon = Icons.Rounded.KeyboardArrowDown,
                 description = stringResource(R.string.config_params_title),
                 onClick = onOpenParams
             )

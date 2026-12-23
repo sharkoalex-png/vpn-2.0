@@ -35,6 +35,13 @@ private val BodyGlyphColor = Color(0xFF35C46C)
 private val GlitchRed = Color(0xFFC95C5C)
 private val GlitchAmber = Color(0xFFD6A343)
 
+data class MatrixBurst(
+    val x: Float,
+    val y: Float,
+    val startMillis: Long,
+    val seed: Int
+)
+
 @Composable
 fun MatrixBackground(
     modifier: Modifier = Modifier,
@@ -43,7 +50,8 @@ fun MatrixBackground(
     rowHeight: Dp = 11.dp,
     glyphSize: TextUnit = 9.sp,
     dim: Float = 0.5f,
-    seed: Int = MatrixSimulation.DEFAULT_SEED
+    seed: Int = MatrixSimulation.DEFAULT_SEED,
+    bursts: List<MatrixBurst> = emptyList()
 ) {
     if (!enabled) return
 
@@ -149,6 +157,8 @@ fun MatrixBackground(
                 }
             }
 
+            drawBursts(bursts, canvas, glyphPaint, rowHeightPx, singleGlyph, elapsed)
+
             frame.glitch?.let { glitch ->
                 val color = if (glitch.tone == GlitchTone.RED) GlitchRed else GlitchAmber
                 val glowAlpha = (glitch.alpha * 0.16f).coerceIn(0f, 1f)
@@ -204,6 +214,47 @@ fun MatrixBackground(
     }
 }
 
+private fun drawBursts(
+    bursts: List<MatrixBurst>,
+    canvas: android.graphics.Canvas,
+    paint: Paint,
+    rowHeightPx: Float,
+    singleGlyph: CharArray,
+    elapsed: Long
+) {
+    val now = System.currentTimeMillis()
+    val tick = (elapsed / BURST_GLYPH_TICK_MILLIS).toInt()
+    bursts.forEach { burst ->
+        val age = (now - burst.startMillis).coerceIn(0L, BURST_LIFETIME_MILLIS)
+        if (age >= BURST_LIFETIME_MILLIS) return@forEach
+        val progress = age / BURST_LIFETIME_MILLIS.toFloat()
+        val seconds = age / 1000f
+        val alpha = (1f - progress * progress).coerceIn(0f, 1f)
+        for (glyphIndex in 0 until BURST_GLYPH_COUNT) {
+            val hash = MatrixGlyphs.mix(burst.seed, glyphIndex, 7)
+            val angle = ((hash ushr 16) and 0xFFFF) / 65535f * (2f * Math.PI.toFloat())
+            val speed = rowHeightPx * (6f + ((hash ushr 8) and 0xFF) / 255f * 12f)
+            val dx = (Math.cos(angle.toDouble()) * speed * seconds).toFloat()
+            val dy = (Math.sin(angle.toDouble()) * speed * seconds +
+                0.5f * BURST_GRAVITY_ROWS * rowHeightPx * seconds * seconds).toFloat()
+            val isHead = glyphIndex % 6 == 0
+            singleGlyph[0] = if (isHead) {
+                MatrixGlyphs.headGlyph(burst.seed, glyphIndex, tick, tick)
+            } else {
+                MatrixGlyphs.glyph(burst.seed, glyphIndex, tick)
+            }
+            paint.color = (if (isHead) HeadGlyphColor else BodyGlyphColor)
+                .copy(alpha = alpha * (if (isHead) 1f else 0.85f))
+                .toArgb()
+            canvas.drawText(singleGlyph, 0, 1, burst.x + dx, burst.y + dy, paint)
+        }
+    }
+}
+
+private const val BURST_LIFETIME_MILLIS = 1_000L
+private const val BURST_GLYPH_COUNT = 26
+private const val BURST_GRAVITY_ROWS = 26f
+private const val BURST_GLYPH_TICK_MILLIS = 120L
 private const val MAX_FRAME_STEP_MILLIS = 64L
 private const val FRAME_INTERVAL_MILLIS = 33L
 private const val HEAD_TICK_MILLIS = 120L
