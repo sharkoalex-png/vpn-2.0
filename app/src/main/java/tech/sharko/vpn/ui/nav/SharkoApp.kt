@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -78,7 +80,7 @@ import tech.sharko.vpn.ui.settings.SettingsPages
 import tech.sharko.vpn.ui.theme.SharkoTheme
 
 object NavMotion {
-    const val PAGE_MILLIS = 460
+    const val PAGE_MILLIS = 560
     const val DEPTH_SCALE = 0.94f
     const val DEPTH_ALPHA = 0.5f
     const val ENTER_MILLIS = 320
@@ -118,7 +120,7 @@ object Routes {
 }
 
 private fun Modifier.sharkoSwipeFlip(
-    progress: Animatable<Float, AnimationVector1D>,
+    progress: androidx.compose.runtime.MutableFloatState,
     scope: CoroutineScope,
     backEnabled: Boolean,
     onSwipeLeft: () -> Unit,
@@ -127,28 +129,43 @@ private fun Modifier.sharkoSwipeFlip(
     var totalDrag = 0f
     var active = false
     var transformed = false
+    var animating = false
     detectHorizontalDragGestures(
         onDragStart = {
             totalDrag = 0f
             transformed = false
-            active = true
+            active = !animating
         },
         onDragEnd = {
             if (!active) return@detectHorizontalDragGestures
             active = false
-            val threshold = size.width / 4f
+            val threshold = size.width / 5f
             when {
                 totalDrag >= threshold && backEnabled -> {
+                    animating = true
                     scope.launch {
                         launch {
-                            progress.animateTo(0f, tween(durationMillis = 140, easing = FastOutSlowInEasing))
+                            animate(
+                                initialValue = progress.floatValue,
+                                targetValue = 0f,
+                                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing)
+                            ) { value, _ -> progress.floatValue = value }
+                            animating = false
                         }
                         onBackCommit()
                     }
                 }
                 totalDrag <= -threshold -> onSwipeLeft()
-                transformed -> scope.launch {
-                    progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+                transformed -> {
+                    animating = true
+                    scope.launch {
+                        animate(
+                            initialValue = progress.floatValue,
+                            targetValue = 0f,
+                            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+                        ) { value, _ -> progress.floatValue = value }
+                        animating = false
+                    }
                 }
             }
         },
@@ -156,19 +173,24 @@ private fun Modifier.sharkoSwipeFlip(
             if (!active) return@detectHorizontalDragGestures
             active = false
             if (transformed) {
+                animating = true
                 scope.launch {
-                    progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+                    animate(
+                        initialValue = progress.floatValue,
+                        targetValue = 0f,
+                        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+                    ) { value, _ -> progress.floatValue = value }
+                    animating = false
                 }
             }
         }
     ) { change, dragAmount ->
-        if (!active) return@detectHorizontalDragGestures
+        if (!active || animating) return@detectHorizontalDragGestures
         totalDrag += dragAmount
         if (totalDrag > 0f && backEnabled) {
             change.consume()
             transformed = true
-            val fraction = (totalDrag / (size.width / 4f)).coerceIn(0f, 1f)
-            scope.launch { progress.snapTo(fraction) }
+            progress.floatValue = (totalDrag / (size.width / 5f)).coerceIn(0f, 1f)
         }
     }
 }
@@ -195,7 +217,7 @@ fun SharkoApp(
     val showBack = currentRoute != null &&
         currentRoute != Routes.HOME &&
         currentRoute != Routes.SETTINGS
-    val swipeProgress = remember { Animatable(0f) }
+    val swipeFraction = remember { mutableFloatStateOf(0f) }
     val swipeScope = rememberCoroutineScope()
     val appContext = LocalContext.current
     val hwidSeed = remember(appContext) { DeviceHwid.of(appContext).hashCode() }
@@ -250,7 +272,7 @@ fun SharkoApp(
             modifier = Modifier
                 .weight(1f)
                 .graphicsLayer {
-                    val f = swipeProgress.value
+                    val f = swipeFraction.floatValue
                     if (f > 0.001f) {
                         val s = 1f - 0.06f * f
                         scaleX = s
@@ -259,7 +281,7 @@ fun SharkoApp(
                     }
                 }
                 .sharkoSwipeFlip(
-                    progress = swipeProgress,
+                    progress = swipeFraction,
                     scope = swipeScope,
                     backEnabled = currentRoute != null && currentRoute != Routes.HOME,
                     onSwipeLeft = {

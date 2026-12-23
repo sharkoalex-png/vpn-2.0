@@ -31,7 +31,7 @@ fun Modifier.glassSurface(
     )
 )
 
-const val GLASS_TINT_ALPHA = 0.72f
+const val GLASS_TINT_ALPHA = 0.85f
 const val GLASS_TINT_ALPHA_NO_BLUR = 0.92f
 
 val glassTintAlpha: Float

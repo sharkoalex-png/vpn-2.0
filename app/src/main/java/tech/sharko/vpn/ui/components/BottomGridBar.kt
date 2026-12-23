@@ -49,7 +49,6 @@ fun BottomGridBar(
             .background(colors.navBar)
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center
     ) {
         cells.forEach { cell ->
             val active = cell.route == currentRoute
@@ -62,6 +61,7 @@ fun BottomGridBar(
             }
             Column(
                 modifier = Modifier
+                    .weight(1f)
                     .clip(CardShape)
                     .then(plateSurface)
                     .border(1.dp, SharkoTheme.colors.cardBorder, CardShape)

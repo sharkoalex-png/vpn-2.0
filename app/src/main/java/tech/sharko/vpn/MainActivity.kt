@@ -32,8 +32,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             SharkoTechTheme {
                 SideEffect {
-                    window.statusBarColor = Color.parseColor("#0B0B0B")
-                    window.navigationBarColor = Color.parseColor("#0B0B0B")
+                    WindowCompat.setDecorFitsSystemWindows(window, false)
+                    window.statusBarColor = Color.TRANSPARENT
+                    window.navigationBarColor = Color.TRANSPARENT
                     WindowCompat.getInsetsController(window, window.decorView)
                         .isAppearanceLightStatusBars = false
                     WindowCompat.getInsetsController(window, window.decorView)
