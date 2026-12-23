@@ -24,6 +24,7 @@ class SubscriptionStore(private val context: Context) {
         val url = stringPreferencesKey("url")
         val title = stringPreferencesKey("title")
         val announce = stringPreferencesKey("announce")
+        val botWords = stringPreferencesKey("bot_words")
         val upload = longPreferencesKey("upload")
         val download = longPreferencesKey("download")
         val total = longPreferencesKey("total")
@@ -46,6 +47,7 @@ class SubscriptionStore(private val context: Context) {
             preferences[Keys.url] = info.url
             preferences.setOrRemove(Keys.title, info.title)
             preferences.setOrRemove(Keys.announce, info.announce)
+            preferences.setOrRemove(Keys.botWords, info.botWords.takeIf { it.isNotEmpty() }?.joinToString("\n"))
             preferences[Keys.upload] = info.userInfo.uploadBytes
             preferences[Keys.download] = info.userInfo.downloadBytes
             preferences[Keys.total] = info.userInfo.totalBytes
@@ -70,6 +72,11 @@ class SubscriptionStore(private val context: Context) {
             url = url,
             title = this[Keys.title],
             announce = this[Keys.announce],
+            botWords = this[Keys.botWords]
+                ?.split('\n')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?: emptyList(),
             userInfo = SubscriptionUserInfo(
                 uploadBytes = this[Keys.upload] ?: 0L,
                 downloadBytes = this[Keys.download] ?: 0L,
