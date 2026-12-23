@@ -12,7 +12,7 @@ data class AppUpdate(
 
 class AppUpdateChecker(
     private val owner: String = "sharkoalex-png",
-    private val repo: String = "vpn-2.0"
+    private val repo: String = "vpn-releases"
 ) {
     fun fetchLatest(): AppUpdate? {
         var connection: HttpURLConnection? = null
