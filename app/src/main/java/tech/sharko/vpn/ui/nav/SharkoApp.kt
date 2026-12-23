@@ -112,17 +112,19 @@ private fun Modifier.sharkoSwipeFlip(
 ): Modifier = pointerInput(backEnabled) {
     var totalDrag = 0f
     var active = false
+    var transformed = false
     detectHorizontalDragGestures(
         onDragStart = {
             totalDrag = 0f
-            active = backEnabled
+            transformed = false
+            active = true
         },
         onDragEnd = {
             if (!active) return@detectHorizontalDragGestures
             active = false
             val threshold = size.width / 4f
             when {
-                totalDrag >= threshold -> {
+                totalDrag >= threshold && backEnabled -> {
                     scope.launch {
                         launch {
                             progress.animateTo(0f, tween(durationMillis = 140, easing = FastOutSlowInEasing))
@@ -131,7 +133,7 @@ private fun Modifier.sharkoSwipeFlip(
                     }
                 }
                 totalDrag <= -threshold -> onSwipeLeft()
-                totalDrag > 0f -> scope.launch {
+                transformed -> scope.launch {
                     progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
                 }
             }
@@ -139,15 +141,18 @@ private fun Modifier.sharkoSwipeFlip(
         onDragCancel = {
             if (!active) return@detectHorizontalDragGestures
             active = false
-            scope.launch {
-                progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+            if (transformed) {
+                scope.launch {
+                    progress.animateTo(0f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+                }
             }
         }
     ) { change, dragAmount ->
         if (!active) return@detectHorizontalDragGestures
         totalDrag += dragAmount
-        if (totalDrag > 0f) {
+        if (totalDrag > 0f && backEnabled) {
             change.consume()
+            transformed = true
             val fraction = (totalDrag / (size.width / 4f)).coerceIn(0f, 1f)
             scope.launch { progress.snapTo(fraction) }
         }
@@ -218,8 +223,13 @@ fun SharkoApp(
                     backEnabled = currentRoute != null && currentRoute != Routes.HOME,
                     onSwipeLeft = {
                         val route = navController.currentBackStackEntry?.destination?.route
-                        if (route == Routes.HOME) {
-                            navController.navigate(Routes.SETTINGS) {
+                        val target = when (route) {
+                            Routes.HOME -> Routes.SETTINGS
+                            Routes.SETTINGS -> Routes.HOME
+                            else -> null
+                        }
+                        if (target != null) {
+                            navController.navigate(target) {
                                 popUpTo(navController.graph.startDestinationId) { saveState = true }
                                 launchSingleTop = true
                             }

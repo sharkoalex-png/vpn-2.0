@@ -48,23 +48,23 @@ fun BottomGridBar(
             .background(colors.navBar)
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.Center
     ) {
         cells.forEach { cell ->
             val active = cell.route == currentRoute
-            if (!active) {
-                Spacer(Modifier.weight(1f))
-                return@forEach
-            }
+            if (!active) return@forEach
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .navSurface(
+                        container = colors.card.copy(alpha = 0.45f),
+                        outline = NavChrome.outline
+                    )
                     .sharkoPressable(role = Role.Tab) { onSelect(cell) }
                     .semantics {
                         contentDescription = "${cell.index} ${cell.label}"
                         selected = active
                     }
-                    .padding(vertical = 8.dp),
+                    .padding(horizontal = 28.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
