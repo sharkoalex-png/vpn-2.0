@@ -181,11 +181,65 @@ fun SharkoApp(
                         nullable = true
                         defaultValue = null
                     }
-                )
+                ),
+                enterTransition = {
+                    if (initialState.destination.route?.startsWith("settings") == true) {
+                        slideInHorizontally(
+                            animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                            initialOffsetX = { width -> width }
+                        )
+                    } else {
+                        slideInHorizontally(
+                            animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
+                            initialOffsetX = { width -> width / NavMotion.ENTER_SLIDE_DIVISOR }
+                        ) + fadeIn(tween(NavMotion.FADE_IN_MILLIS))
+                    }
+                },
+                popExitTransition = {
+                    if (targetState.destination.route?.startsWith("settings") == true) {
+                        slideOutHorizontally(
+                            animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                            targetOffsetX = { width -> width }
+                        )
+                    } else {
+                        slideOutHorizontally(
+                            animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
+                            targetOffsetX = { width -> width / NavMotion.EXIT_SLIDE_DIVISOR }
+                        ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
+                    }
+                }
             ) { entry ->
                 ServersRoute(initialAction = entry.arguments?.getString("import"))
             }
-            composable(Routes.LOG) { LogRoute() }
+            composable(
+                route = Routes.LOG,
+                enterTransition = {
+                    if (initialState.destination.route?.startsWith("settings") == true) {
+                        slideInHorizontally(
+                            animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                            initialOffsetX = { width -> width }
+                        )
+                    } else {
+                        slideInHorizontally(
+                            animationSpec = tween(NavMotion.ENTER_MILLIS, easing = FastOutSlowInEasing),
+                            initialOffsetX = { width -> width / NavMotion.ENTER_SLIDE_DIVISOR }
+                        ) + fadeIn(tween(NavMotion.FADE_IN_MILLIS))
+                    }
+                },
+                popExitTransition = {
+                    if (targetState.destination.route?.startsWith("settings") == true) {
+                        slideOutHorizontally(
+                            animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                            targetOffsetX = { width -> width }
+                        )
+                    } else {
+                        slideOutHorizontally(
+                            animationSpec = tween(NavMotion.EXIT_MILLIS, easing = FastOutSlowInEasing),
+                            targetOffsetX = { width -> width / NavMotion.EXIT_SLIDE_DIVISOR }
+                        ) + fadeOut(tween(NavMotion.FADE_OUT_MILLIS))
+                    }
+                }
+            ) { LogRoute() }
             composable(
                 route = Routes.SETTINGS,
                 enterTransition = {
@@ -214,7 +268,19 @@ fun SharkoApp(
             }
             composable(
                 route = Routes.SETTINGS_PAGE,
-                arguments = listOf(navArgument("page") { type = NavType.StringType })
+                arguments = listOf(navArgument("page") { type = NavType.StringType }),
+                enterTransition = {
+                    slideInHorizontally(
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { width -> width }
+                    )
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        animationSpec = tween(NavMotion.PAGE_MILLIS, easing = FastOutSlowInEasing),
+                        targetOffsetX = { width -> width }
+                    )
+                }
             ) { entry ->
                 val page = entry.arguments?.getString("page")
                 if (page == "log") {
