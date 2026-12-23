@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import tech.sharko.vpn.R
 import tech.sharko.vpn.domain.model.ConnectionPhase
@@ -172,22 +171,24 @@ fun HomeScreen(
                                 )
                             )
                         }
-                        val holdJob = launch {
-                            delay(180L)
-                            runCatching {
-                                vibe.vibrate(
-                                    android.os.VibrationEffect.createWaveform(
-                                        longArrayOf(0L, 40L, 60L),
-                                        1
+                        var holdStarted = false
+                        while (true) {
+                            val event = awaitPointerEvent(50L)
+                            if (event != null && event.changes.all { !it.pressed }) break
+                            if (!holdStarted &&
+                                android.os.SystemClock.uptimeMillis() - down.uptimeMillis >= 180L
+                            ) {
+                                holdStarted = true
+                                runCatching {
+                                    vibe.vibrate(
+                                        android.os.VibrationEffect.createWaveform(
+                                            longArrayOf(0L, 40L, 60L),
+                                            1
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.changes.all { !it.pressed }) break
-                        }
-                        holdJob.cancel()
                         runCatching { vibe.cancel() }
                     }
                 }
