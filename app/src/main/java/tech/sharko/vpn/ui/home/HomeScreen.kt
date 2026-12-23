@@ -27,7 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -429,7 +429,7 @@ private fun SubscriptionCard(
             )
             Spacer(Modifier.width(8.dp))
             HeaderAction(
-                icon = Icons.Rounded.ChevronLeft,
+                icon = Icons.Rounded.ChevronRight,
                 description = stringResource(R.string.config_params_title),
                 onClick = onOpenParams
             )
@@ -562,9 +562,8 @@ private fun ServerParamsDialog(profile: ServerProfile?, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         actions = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SharkoIconButton(
-                    icon = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.close),
+                NeonDownButton(
+                    description = stringResource(R.string.close),
                     onClick = onDismiss
                 )
                 Spacer(Modifier.width(8.dp))
@@ -818,4 +817,73 @@ private fun HeaderAction(
         contentDescription = description,
         onClick = onClick
     )
+}
+
+@Composable
+private fun NeonDownButton(
+    description: String,
+    onClick: () -> Unit
+) {
+    val neon = Color(0xFF00B4FF)
+    val neonRing = listOf(Color(0xFF0099FF), Color(0xFF00B4FF), Color(0xFF0099FF))
+    Box(
+        modifier = Modifier
+            .size(52.dp)
+            .drawBehind {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val halo = size.minDimension / 2f * 0.60f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(neon.copy(alpha = 0.22f), Color.Transparent),
+                        center = center,
+                        radius = halo
+                    ),
+                    radius = halo,
+                    center = center
+                )
+            }
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension / 2f
+            drawCircle(
+                brush = Brush.sweepGradient(
+                    colors = listOf(Color(0xFF4A4F55), Color(0xFF121417), Color(0xFF2C3035), Color(0xFF4A4F55)),
+                    center = center
+                ),
+                radius = radius * 0.96f,
+                center = center
+            )
+            drawCircle(
+                brush = Brush.sweepGradient(neonRing, center = center),
+                radius = radius * 0.96f,
+                center = center,
+                style = Stroke(width = radius * 0.07f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF181A1D), Color(0xFF08090A)),
+                    center = center,
+                    radius = radius * 0.80f
+                ),
+                radius = radius * 0.78f,
+                center = center
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.08f),
+                radius = radius * 0.78f,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+        Icon(
+            imageVector = Icons.Rounded.KeyboardArrowDown,
+            contentDescription = null,
+            tint = neon,
+            modifier = Modifier.size(24.dp)
+        )
+    }
 }
