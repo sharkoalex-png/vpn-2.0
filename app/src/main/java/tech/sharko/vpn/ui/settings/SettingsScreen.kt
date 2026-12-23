@@ -587,24 +587,50 @@ fun SettingsInfoScreen(
 
 @Composable
 private fun SharkoCreditPlate() {
-    SharkoCard {
+    val context = LocalContext.current
+    val creditStyle = SharkoType.mono.copy(fontSize = 12.sp)
+    SharkoCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Text(
-                text = "DEVELOPED BY SHARKO.TECH",
-                style = SharkoType.mono.copy(fontSize = 12.sp),
-                color = NeonGreen,
-                modifier = Modifier.blur(4.dp)
-            )
-            Text(
-                text = "DEVELOPED BY SHARKO.TECH",
-                style = SharkoType.mono.copy(fontSize = 12.sp),
-                color = NeonBright
-            )
+            Row {
+                Text(
+                    text = "DEVELOPED BY ",
+                    style = creditStyle,
+                    color = NeonGreen,
+                    modifier = Modifier.blur(4.dp)
+                )
+                Text(
+                    text = "SHARKO.TECH",
+                    style = creditStyle,
+                    color = NeonGreen,
+                    modifier = Modifier.blur(4.dp)
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "DEVELOPED BY ",
+                    style = creditStyle,
+                    color = NeonBright
+                )
+                Text(
+                    text = "SHARKO.TECH",
+                    style = creditStyle,
+                    color = NeonBright,
+                    modifier = Modifier
+                        .clickable(role = Role.Button) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sharko.tech"))
+                                )
+                            }
+                        }
+                        .semantics { contentDescription = "sharko.tech" }
+                )
+            }
         }
     }
 }
