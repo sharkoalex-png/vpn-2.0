@@ -80,13 +80,6 @@ typographic grid with the bottom bar.
 * Inner screens use the same chrome: `SharkoBackButton` (`12 dp`, `ArrowBack`
   20 dp + label), a `ExpandLess/ExpandMore` icon plate per server row,
   vector icons inside settings rows, journal actions and every dialog action.
-* The matrix background is a three-pass depth-of-field rain: a dense `7 sp`
-  far layer at `alpha 0.12-0.22` and `0.42x` speed, an `11 sp` middle layer and
-  a bold `17 sp` front layer at `1.45x`, each with its own `MatrixSimulation`
-  (`speedScale` / `trailScale`). Heads are `#E0FFE8` with a `setShadowLayer`
-  halo, tails run `#00FF41` to `#00C832` with a `pow(1 - d/trail, 1.8)` fade,
-  glyphs mutate every `190 ms`. Words/glitch easter eggs stay on the front layer
-  in the same green.
 * The matrix background keeps its own clock: frames step every `33 ms`, the
   animation stops below `RESUMED`, and the platform cannot be forced to
   animate anything else.
