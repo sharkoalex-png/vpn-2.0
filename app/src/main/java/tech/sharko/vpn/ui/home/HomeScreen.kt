@@ -5,7 +5,8 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import tech.sharko.vpn.R
 import tech.sharko.vpn.domain.model.ConnectionPhase
@@ -130,6 +132,17 @@ fun HomeScreen(
     val hwidSeed = remember(appContext) {
         tech.sharko.vpn.data.prefs.DeviceHwid.of(appContext).hashCode()
     }
+    val vibrator = remember(appContext) {
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (appContext.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE)
+                    as android.os.VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                appContext.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            }
+        }.getOrNull()
+    }
 
     Box(
         modifier = modifier
@@ -137,18 +150,46 @@ fun HomeScreen(
             .background(colors.canvas)
             .statusBarsPadding()
             .pointerInput(matrixEnabled) {
-                detectTapGestures { offset ->
-                    if (!matrixEnabled) return@detectTapGestures
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    if (!matrixEnabled) return@awaitEachGesture
                     matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 2_000L }
                     if (matrixBursts.size >= 8) matrixBursts.removeAt(0)
                     matrixBursts.add(
                         MatrixBurst(
-                            x = offset.x,
-                            y = offset.y,
+                            x = down.position.x,
+                            y = down.position.y,
                             startMillis = System.currentTimeMillis(),
-                            seed = (offset.x.toInt() * 31 + offset.y.toInt()) xor 0x2F6A
+                            seed = (down.position.x.toInt() * 31 + down.position.y.toInt()) xor 0x2F6A
                         )
                     )
+                    vibrator?.let { vibe ->
+                        runCatching {
+                            vibe.vibrate(
+                                android.os.VibrationEffect.createOneShot(
+                                    18L,
+                                    android.os.VibrationEffect.DEFAULT_AMPLITUDE
+                                )
+                            )
+                        }
+                        val holdJob = launch {
+                            delay(180L)
+                            runCatching {
+                                vibe.vibrate(
+                                    android.os.VibrationEffect.createWaveform(
+                                        longArrayOf(0L, 40L, 60L),
+                                        1
+                                    )
+                                )
+                            }
+                        }
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.changes.all { !it.pressed }) break
+                        }
+                        holdJob.cancel()
+                        runCatching { vibe.cancel() }
+                    }
                 }
             }
     ) {

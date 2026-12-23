@@ -46,9 +46,9 @@ data class MatrixBurst(
 fun MatrixBackground(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    columnWidth: Dp = 9.dp,
-    rowHeight: Dp = 10.dp,
-    glyphSize: TextUnit = 11.sp,
+    columnWidth: Dp = 8.dp,
+    rowHeight: Dp = 9.dp,
+    glyphSize: TextUnit = 12.sp,
     dim: Float = 0.7f,
     seed: Int = MatrixSimulation.DEFAULT_SEED,
     bursts: List<MatrixBurst> = emptyList(),
@@ -93,12 +93,17 @@ fun MatrixBackground(
             isFakeBoldText = true
         }
     }
-    val backPaint = remember(density, glyphSize) {
-        Paint().apply {
-            isAntiAlias = true
-            typeface = Typeface.MONOSPACE
-            textAlign = Paint.Align.CENTER
-            textSize = with(density) { glyphSize.toPx() } * BACK_GLYPH_SCALE
+    val backPaints = remember(density, glyphSize) {
+        (0 until BACK_LAYER_COUNT).map { layer ->
+            val scale = BACK_GLYPH_MIN_SCALE +
+                (BACK_GLYPH_MAX_SCALE - BACK_GLYPH_MIN_SCALE) * layer /
+                (BACK_LAYER_COUNT - 1).coerceAtLeast(1)
+            Paint().apply {
+                isAntiAlias = true
+                typeface = Typeface.MONOSPACE
+                textAlign = Paint.Align.CENTER
+                textSize = with(density) { glyphSize.toPx() } * scale
+            }
         }
     }
     val singleGlyph = remember { CharArray(1) }
@@ -110,8 +115,14 @@ fun MatrixBackground(
         val rowHeightPx = with(density) { rowHeight.toPx() }
         val columnWidthPx = with(density) { columnWidth.toPx() }
         val baselineOffset = (rowHeightPx - (glyphPaint.descent() - glyphPaint.ascent())) / 2f - glyphPaint.ascent()
-        val backSimulation = remember(seed) { MatrixSimulation(columnCount = BACK_STREAM_COUNT, seed = seed + 0x9E37) }
-        val backBaselineOffset = (rowHeightPx - (backPaint.descent() - backPaint.ascent())) / 2f - backPaint.ascent()
+        val backSimulations = remember(seed) {
+            (0 until BACK_LAYER_COUNT).map { layer ->
+                MatrixSimulation(columnCount = BACK_STREAM_COUNT, seed = seed + 0x9E37 + layer * 7919)
+            }
+        }
+        val backBaselines = backPaints.map { paint ->
+            (rowHeightPx - (paint.descent() - paint.ascent())) / 2f - paint.ascent()
+        }
 
         Canvas(modifier = Modifier.fillMaxSize().clearAndSetSemantics {}) {
             val frame = simulation.frameAt(elapsed, rows)
@@ -119,24 +130,30 @@ fun MatrixBackground(
             val headTick = (elapsed / HEAD_TICK_MILLIS).toInt()
             val canvas = drawContext.canvas.nativeCanvas
 
-            val backFrame = backSimulation.frameAt(elapsed / BACK_TIME_SCALE, rows)
-            backFrame.columns.forEach { columnFrame ->
-                val column = columnFrame.column
-                val x = column.xFraction * size.width
-                for (row in backSimulation.visibleRows(columnFrame, rows)) {
-                    val distance = columnFrame.headRow - row
-                    val alpha = backSimulation.fadeAlpha(distance, column.trailRows) * dim * BACK_DIM_FACTOR
-                    if (alpha < MIN_VISIBLE_ALPHA) continue
-                    singleGlyph[0] = MatrixGlyphs.glyph(column.seed, columnFrame.cycleIndex, row)
-                    backPaint.color = BodyGlyphColor.copy(alpha = alpha.coerceIn(0f, 1f)).toArgb()
-                    canvas.drawText(
-                        singleGlyph,
-                        0,
-                        1,
-                        x,
-                        row * rowHeightPx + backBaselineOffset,
-                        backPaint
-                    )
+            backSimulations.forEachIndexed { layerIndex, backSimulation ->
+                val backPaint = backPaints[layerIndex]
+                val backBaselineOffset = backBaselines[layerIndex]
+                val layerDim = BACK_DIM_NEAR - (BACK_DIM_NEAR - BACK_DIM_FAR) *
+                    layerIndex / (BACK_LAYER_COUNT - 1).coerceAtLeast(1)
+                val backFrame = backSimulation.frameAt(elapsed / (BACK_TIME_SCALE + layerIndex), rows)
+                backFrame.columns.forEach { columnFrame ->
+                    val column = columnFrame.column
+                    val x = column.xFraction * size.width
+                    for (row in backSimulation.visibleRows(columnFrame, rows)) {
+                        val distance = columnFrame.headRow - row
+                        val alpha = backSimulation.fadeAlpha(distance, column.trailRows) * dim * layerDim
+                        if (alpha < MIN_VISIBLE_ALPHA) continue
+                        singleGlyph[0] = MatrixGlyphs.glyph(column.seed, columnFrame.cycleIndex, row)
+                        backPaint.color = BodyGlyphColor.copy(alpha = alpha.coerceIn(0f, 1f)).toArgb()
+                        canvas.drawText(
+                            singleGlyph,
+                            0,
+                            1,
+                            x,
+                            row * rowHeightPx + backBaselineOffset,
+                            backPaint
+                        )
+                    }
                 }
             }
 
@@ -284,9 +301,12 @@ private const val BURST_LIFETIME_MILLIS = 1_000L
 private const val BURST_GLYPH_COUNT = 26
 private const val BURST_GRAVITY_ROWS = 26f
 private const val BURST_GLYPH_TICK_MILLIS = 120L
-private const val BACK_STREAM_COUNT = 4
-private const val BACK_GLYPH_SCALE = 0.55f
-private const val BACK_DIM_FACTOR = 0.45f
+private const val BACK_LAYER_COUNT = 8
+private const val BACK_STREAM_COUNT = 3
+private const val BACK_GLYPH_MIN_SCALE = 0.40f
+private const val BACK_GLYPH_MAX_SCALE = 0.80f
+private const val BACK_DIM_NEAR = 0.55f
+private const val BACK_DIM_FAR = 0.15f
 private const val BACK_TIME_SCALE = 2L
 private const val MAX_FRAME_STEP_MILLIS = 64L
 private const val FRAME_INTERVAL_MILLIS = 33L
