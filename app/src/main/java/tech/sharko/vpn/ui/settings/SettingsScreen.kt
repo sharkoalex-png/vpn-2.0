@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Check
@@ -573,18 +574,18 @@ private fun SharkoCreditPlate() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
                 text = "DEVELOPED BY SHARKO.TECH",
-                style = SharkoType.monoStrong,
+                style = SharkoType.mono.copy(fontSize = 12.sp),
                 color = NeonGreen,
-                modifier = Modifier.blur(6.dp)
+                modifier = Modifier.blur(4.dp)
             )
             Text(
                 text = "DEVELOPED BY SHARKO.TECH",
-                style = SharkoType.monoStrong,
+                style = SharkoType.mono.copy(fontSize = 12.sp),
                 color = NeonBright
             )
         }
