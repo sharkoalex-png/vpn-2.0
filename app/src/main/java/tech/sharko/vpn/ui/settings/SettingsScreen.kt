@@ -67,14 +67,11 @@ import tech.sharko.vpn.ui.components.LocalHazeState
 import tech.sharko.vpn.ui.components.SwissDialog
 import tech.sharko.vpn.ui.components.hazeBackdrop
 import tech.sharko.vpn.ui.matrix.MatrixBackground
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.ui.input.pointer.pointerInput
 import dev.chrisbanes.haze.HazeState
 import tech.sharko.vpn.ui.theme.SharkoTheme
 import tech.sharko.vpn.ui.theme.SharkoType
+import tech.sharko.vpn.ui.matrix.matrixTapBursts
+import tech.sharko.vpn.ui.matrix.rememberMatrixTapVibrator
 
 @Composable
 fun SettingsScreen(
@@ -389,17 +386,7 @@ fun SettingsHubScreen(
     val matrixBursts = remember {
         androidx.compose.runtime.mutableStateListOf<tech.sharko.vpn.ui.matrix.MatrixBurst>()
     }
-    val tapVibrator = remember(context) {
-        runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                (context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE)
-                    as android.os.VibratorManager).defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
-            }
-        }.getOrNull()
-    }
+    val tapVibrator = rememberMatrixTapVibrator()
     androidx.compose.runtime.LaunchedEffect(matrixEnabled) {
         if (!matrixEnabled) return@LaunchedEffect
         val sweepMillis = 420L
@@ -427,45 +414,8 @@ fun SettingsHubScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.canvas)
-            .pointerInput(matrixEnabled) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    if (!matrixEnabled) return@awaitEachGesture
-                    matrixBursts.removeAll { System.currentTimeMillis() - it.startMillis > 2_000L }
-                    if (matrixBursts.size >= 24) matrixBursts.removeAt(0)
-                    matrixBursts.add(
-                        tech.sharko.vpn.ui.matrix.MatrixBurst(
-                            x = down.position.x,
-                            y = down.position.y,
-                            startMillis = System.currentTimeMillis(),
-                            seed = (down.position.x.toInt() * 31 + down.position.y.toInt()) xor 0x2F6A
-                        )
-                    )
-                    tapVibrator?.let { vibe ->
-                        runCatching {
-                            vibe.vibrate(
-                                android.os.VibrationEffect.createOneShot(
-                                    32L,
-                                    255
-                                )
-                            )
-                        }
-                        val hold = awaitLongPressOrCancellation(down.id)
-                        if (hold != null) {
-                            runCatching {
-                                vibe.vibrate(
-                                    android.os.VibrationEffect.createWaveform(
-                                        longArrayOf(0L, 40L, 60L),
-                                        1
-                                    )
-                                )
-                            }
-                            waitForUpOrCancellation()
-                        }
-                        runCatching { vibe.cancel() }
-                    }
-                }
-            }    ) {
+            .matrixTapBursts(matrixEnabled, matrixBursts, tapVibrator)
+    ) {
         if (matrixEnabled) {
             MatrixBackground(
                 modifier = Modifier
