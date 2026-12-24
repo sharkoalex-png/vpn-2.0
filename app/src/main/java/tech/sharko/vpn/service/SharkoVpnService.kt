@@ -218,11 +218,16 @@ class SharkoVpnService : VpnService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             builder.setMetered(false)
         }
-        builder.addDisallowedApplication(packageName)
+        // allowlist mode may not be mixed with disallowed apps: Android throws
+        // "addDisallowedApplication already called" if both are used in one builder
+        val allowlistMode = settings.splitTunnelingEnabled && !settings.splitBypassMode
+        if (!allowlistMode) {
+            builder.addDisallowedApplication(packageName)
+        }
         if (settings.splitTunnelingEnabled) {
-            settings.selectedApplications.forEach { packageName ->
-                if (settings.splitBypassMode) builder.addDisallowedApplication(packageName)
-                else builder.addAllowedApplication(packageName)
+            settings.selectedApplications.forEach { app ->
+                if (settings.splitBypassMode) builder.addDisallowedApplication(app)
+                else builder.addAllowedApplication(app)
             }
         }
         return builder.establish()
